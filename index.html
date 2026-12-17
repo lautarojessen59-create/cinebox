@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CINEBOX — películas gratis en streaming, directo desde Internet Archive. Sin registro, sin backend.">
+<title>CINEBOX — Cine gratis en streaming</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e50914'/%3E%3Cpath d='M26 18l22 14-22 14z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0b0b;
+  --panel:#181818;
+  --text:#f5f5f5;
+  --muted:#a3a3a3;
+  --red:#e50914;
+  --red-hover:#f6121d;
+  --card-w:clamp(210px, 23vw, 330px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+a{color:inherit}
+button{font-family:inherit}
+.hidden{display:none !important}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:60;height:68px;padding:0 4vw;display:flex;align-items:center;background:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.55) 60%,transparent 100%);transition:background .25s ease}
+.topbar.scrolled{background:#0b0b0b;border-bottom:1px solid #1e1e1e}
+.topbar-inner{display:flex;align-items:center;gap:26px;width:100%}
+.logo{font-size:1.65rem;font-weight:900;letter-spacing:-.055em;color:var(--red);text-decoration:none;flex:none}
+.nav{display:flex;gap:18px;font-size:.88rem;white-space:nowrap}
+.nav a{color:#d7d7d7;text-decoration:none;opacity:.85;transition:opacity .15s}
+.nav a:hover{opacity:1}
+.search{position:relative;margin-left:auto;flex:none}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#9a9a9a;font-size:1rem;pointer-events:none}
+.search input{width:230px;max-width:38vw;padding:8px 12px 8px 32px;border-radius:4px;border:1px solid #3a3a3a;background:rgba(0,0,0,.65);color:#fff;font-size:.88rem;outline:none;transition:width .25s ease,border-color .2s}
+.search input:focus{width:300px;border-color:#7a7a7a}
+.search input::placeholder{color:#8d8d8d}
+.random-btn{flex:none;background:transparent;border:1px solid #4a4a4a;color:#e6e6e6;padding:8px 14px;border-radius:4px;font-size:.82rem;cursor:pointer;transition:border-color .2s,color .2s}
+.random-btn:hover{border-color:#8a8a8a;color:#fff}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:82vh;display:flex;align-items:flex-end;padding:0 4vw 11vh;overflow:hidden}
+.hero.skeleton{background:#121212}
+.hero-sk{position:absolute;inset:0;border-radius:0}
+.hero-bg{position:absolute;inset:-60px;background-size:cover;background-position:center 25%;filter:blur(16px) brightness(.5) saturate(1.15);transform:scale(1.08)}
+.hero-fade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,11,.94) 0%,rgba(11,11,11,.6) 42%,rgba(11,11,11,.12) 78%),linear-gradient(0deg,var(--bg) 0%,rgba(11,11,11,0) 48%)}
+.hero-content{position:relative;z-index:2;max-width:660px;padding-top:90px}
+.hero-kicker{font-size:.72rem;letter-spacing:.28em;color:#bdbdbd;margin-bottom:14px;text-transform:uppercase}
+.hero h1{margin:0 0 14px;font-size:clamp(2.1rem,5vw,4.3rem);line-height:1.03;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.55)}
+.hero-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#cfcfcf;font-size:.92rem;margin-bottom:14px}
+.hero-meta .star{color:#f5c518}
+.hero p{margin:0 0 24px;max-width:58ch;color:#d8d8d8;font-size:1rem;line-height:1.55;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- buttons ---------- */
+.btn{border:0;border-radius:4px;padding:12px 26px;font-size:.98rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:transform .15s,background .2s,opacity .2s}
+.btn.primary{background:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-hover)}
+.btn.ghost{background:rgba(109,109,110,.7);color:#fff}
+.btn.ghost:hover{background:rgba(109,109,110,.92)}
+.btn:active{transform:scale(.97)}
+.btn.small{padding:8px 14px;font-size:.82rem}
+
+/* ---------- rows ---------- */
+.rows{position:relative;z-index:3;margin-top:-8vh;padding-bottom:40px}
+.row{margin:0 0 34px;scroll-margin-top:86px}
+.row h2{font-size:1.35rem;margin:0 0 12px;padding:0 4vw;font-weight:700}
+.row-wrap{position:relative}
+.row-track{display:flex;gap:10px;overflow-x:auto;padding:6px 4vw 22px;scroll-behavior:smooth;scrollbar-width:none}
+.row-track::-webkit-scrollbar{display:none}
+.card{flex:0 0 var(--card-w);width:var(--card-w);aspect-ratio:16/9;position:relative;border-radius:6px;background:none;border:0;padding:0;cursor:pointer;transition:transform .22s ease,box-shadow .22s;text-align:left;color:inherit}
+.card:hover,.card:focus-visible{transform:scale(1.06);z-index:5;box-shadow:0 12px 32px rgba(0,0,0,.7);outline:none}
+.card .poster{position:absolute;inset:0;display:block;border-radius:6px;overflow:hidden;background:#1c1c1c}
+.card img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.card .poster-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;font-weight:800;font-size:.95rem;text-align:center;background:linear-gradient(160deg,#2a2a2a,#141414)}
+.card .poster-fallback.show{display:flex}
+.card .card-title{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;font-size:.78rem;font-weight:600;line-height:1.25;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #000}
+.card .card-hover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:12px;background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.35) 45%,transparent 70%);opacity:0;transition:opacity .2s}
+.card:hover .card-hover,.card:focus-visible .card-hover{opacity:1}
+.card-hover-title{font-size:.85rem;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-hover-meta{font-size:.72rem;color:#c9c9c9}
+.card-hover-actions{display:flex;gap:8px;margin-top:4px}
+.mini-play,.mini-list{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800}
+.mini-play{background:#fff;color:#000}
+.mini-list{border:1.5px solid #aaa;color:#fff}
+.row-arrow{position:absolute;top:0;bottom:22px;width:52px;border:0;background:rgba(11,11,11,.55);color:#fff;font-size:2rem;cursor:pointer;opacity:0;transition:opacity .2s;z-index:6;display:flex;align-items:center;justify-content:center}
+.row-wrap:hover .row-arrow,.row-arrow:focus-visible{opacity:1}
+.row-arrow.left{left:0}
+.row-arrow.right{right:0}
+@media (hover:none){.row-arrow{display:none}}
+
+/* top 10 */
+.row.top10 .row-track{padding-left:calc(4vw + 20px);gap:22px}
+.row.top10 .card{overflow:visible}
+.row.top10 .card .poster{left:46px}
+.row.top10 .card::before{content:attr(data-rank);position:absolute;left:-16px;bottom:-14px;font-size:4.2rem;line-height:.8;font-weight:900;color:#0b0b0b;-webkit-text-stroke:2px #7a7a7a;z-index:0;letter-spacing:-.08em;pointer-events:none}
+
+/* ---------- skeletons ---------- */
+.sk{background:linear-gradient(100deg,#1a1a1a 30%,#242424 50%,#1a1a1a 70%);background-size:200% 100%;animation:sh 1.25s infinite linear;border-radius:6px}
+@keyframes sh{to{background-position:-200% 0}}
+.sk-card{flex:0 0 var(--card-w);width:var(--card-w);aspect-ratio:16/9}
+
+/* ---------- errors ---------- */
+.err-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:26px 4vw;color:#c9c9c9;font-size:.9rem}
+.row-track .err-box{flex:1 0 100%}
+.grid .err-box{grid-column:1 / -1;padding:20px 0}
+
+/* ---------- search view ---------- */
+.search-view{padding:96px 4vw 70px;min-height:100vh}
+.search-head h2{font-size:1.5rem;margin:0 0 6px}
+.search-head h2 span{color:#9a9a9a;font-weight:500}
+.search-count{color:#8f8f8f;font-size:.85rem;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.grid .card{width:100%;aspect-ratio:16/9}
+.grid .card:hover{transform:scale(1.04)}
+.search-foot{margin-top:26px;display:flex;justify-content:center}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto;overscroll-behavior:contain}
+.modal.hidden{display:none}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px)}
+.modal-card{position:relative;width:min(880px,100%);background:var(--panel);border-radius:10px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.8);z-index:1;animation:pop .18s ease;margin:auto 0}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:12px;right:12px;z-index:5;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:1rem;cursor:pointer}
+.modal-close:hover{background:#000}
+.player-wrap{position:relative;background:#000;aspect-ratio:16/9}
+.player-wrap video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+.player-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at center,rgba(0,0,0,.25),rgba(0,0,0,.55));transition:opacity .2s}
+.player-overlay.hidden{display:none}
+.big-play{width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#000;font-size:1.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding-left:6px;transition:transform .15s}
+.big-play:hover{transform:scale(1.06)}
+.big-play:disabled{opacity:.5;cursor:wait}
+.player-status{font-size:.85rem;color:#d0d0d0;text-align:center;padding:0 20px}
+.part-badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.72);color:#fff;font-size:.75rem;padding:5px 10px;border-radius:999px;z-index:3}
+.modal-body{padding:22px 28px 30px}
+.modal-body h2{margin:0 0 8px;font-size:1.7rem;line-height:1.15}
+.meta{display:flex;gap:12px;color:#b9b9b9;font-size:.88rem;flex-wrap:wrap;margin-bottom:14px}
+.modal-body p{color:#d8d8d8;line-height:1.6;margin:0 0 16px;max-height:220px;overflow:auto;padding-right:6px;font-size:.95rem}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tag{background:#262626;color:#cfcfcf;font-size:.75rem;padding:5px 10px;border-radius:999px}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- footer ---------- */
+footer{padding:40px 4vw 60px;color:#8a8a8a;font-size:.8rem;border-top:1px solid #1c1c1c;line-height:1.7}
+footer p{margin:0 0 8px;max-width:80ch}
+footer a{color:#c9c9c9}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .nav{display:none}
+  .search input{width:150px;max-width:42vw}
+  .search input:focus{width:190px}
+  .random-btn{display:none}
+  .hero{min-height:74vh;padding-bottom:9vh}
+  .hero p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .modal{padding:0}
+  .modal-card{border-radius:0;min-height:100%}
+  .modal-body{padding:18px 20px 26px}
+  .modal-body h2{font-size:1.35rem}
+}
+@media (max-width:560px){
+  .topbar{height:60px;padding:0 16px}
+  .logo{font-size:1.35rem}
+  .search input{width:120px}
+  .search input:focus{width:150px}
+  .row h2{padding:0 16px;font-size:1.15rem}
+  .row-track{padding-left:16px;padding-right:16px}
+  .row.top10 .row-track{padding-left:calc(16px + 20px)}
+  .hero{padding:0 16px 9vh}
+  .hero-content{padding-top:80px}
+  .search-view{padding:84px 16px 60px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  footer{padding:32px 16px 50px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="#" id="logo">CINEBOX</a>
+    <nav class="nav" aria-label="Categorías">
+      <a href="#row-trending" data-goto="trending">Inicio</a>
+      <a href="#row-scifi" data-goto="scifi">Ciencia ficción</a>
+      <a href="#row-horror" data-goto="horror">Terror</a>
+      <a href="#row-noir" data-goto="noir">Cine negro</a>
+      <a href="#row-comedy" data-goto="comedy">Comedias</a>
+      <a href="#row-drama" data-goto="drama">Dramas</a>
+    </nav>
+    <form class="search" id="search-form" role="search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="search-input" type="search" placeholder="Buscar películas…" autocomplete="off" aria-label="Buscar películas">
+    </form>
+    <button class="random-btn" id="random-btn" type="button">Sorpréndeme</button>
+  </div>
+</header>
+
+<main id="home">
+  <section id="hero" class="hero skeleton">
+    <div class="hero-sk sk"></div>
+  </section>
+  <div id="rows" class="rows"></div>
+</main>
+
+<section id="search-view" class="search-view hidden" aria-live="polite"></section>
+
+<footer>
+  <p><strong>CINEBOX</strong> no aloja películas. Todo se reproduce directamente desde <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>, una biblioteca pública sin fines de lucro. Películas de dominio público y copias subidas por la comunidad.</p>
+  <p>HTML, CSS y JavaScript. Sin cuentas, sin anuncios, sin backend.</p>
+</footer>
+
+<div id="modal" class="modal hidden" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <button class="modal-close" data-close aria-label="Cerrar">✕</button>
+    <div class="player-wrap">
+      <video id="player" controls playsinline preload="none"></video>
+      <div id="player-overlay" class="player-overlay">
+        <button id="big-play" class="big-play" aria-label="Reproducir" disabled>▶</button>
+        <div id="player-status" class="player-status">Buscando fuente…</div>
+      </div>
+      <div id="part-badge" class="part-badge hidden"></div>
+    </div>
+    <div class="modal-body">
+      <h2 id="m-title"></h2>
+      <div id="m-meta" class="meta"></div>
+      <p id="m-desc"></p>
+      <div id="m-tags" class="tags"></div>
+      <div class="modal-actions">
+        <button id="m-list" class="btn ghost" type="button"></button>
+        <a id="m-src" class="btn ghost" target="_blank" rel="noopener">Ficha en Archive.org</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CFG = {
+    api: 'https://archive.org/advancedsearch.php',
+    meta: 'https://archive.org/metadata/',
+    img: 'https://archive.org/services/img/',
+    download: 'https://archive.org/download/',
+    details: 'https://archive.org/details/'
+  };
+  const TRENDING_Q = 'collection:feature_films AND mediatype:movies';
+  const FIELDS = ['identifier','title','year','description','subject','downloads','avg_rating'];
+  const LIST_KEY = 'cinebox:list';
+
+  const ROW_DEFS = [
+    { id:'trending', title:'Tendencias ahora', q:TRENDING_Q, sort:'downloads desc', count:24 },
+    { id:'top10', title:'Top 10 de hoy', from:'trending', count:10, top10:true },
+    { id:'mylist', title:'Mi lista', local:true },
+    { id:'scifi', title:'Ciencia ficción', q:'mediatype:movies AND subject:"science fiction"', sort:'downloads desc', count:24 },
+    { id:'horror', title:'Terror', q:'collection:feature_films AND subject:horror', sort:'downloads desc', count:24 },
+    { id:'noir', title:'Cine negro', q:'collection:feature_films AND subject:"film noir"', sort:'downloads desc', count:24 },
+    { id:'comedy', title:'Comedias', q:'collection:feature_films AND subject:comedy', sort:'downloads desc', count:24 },
+    { id:'drama', title:'Dramas', q:'collection:feature_films AND subject:drama', sort:'downloads desc', count:24 },
+    { id:'western', title:'Westerns', q:'collection:feature_films AND subject:western', sort:'downloads desc', count:24 },
+    { id:'silent', title:'Cine mudo', q:'collection:silent_films', sort:'downloads desc', count:24 },
+    { id:'animation', title:'Animación', q:'mediatype:movies AND subject:animation', sort:'downloads desc', count:24 },
+    { id:'fifties', title:'Los años 50', q:'collection:feature_films AND year:[1950 TO 1959]', sort:'downloads desc', count:24 },
+    { id:'recent', title:'Recién subidas', q:TRENDING_Q, sort:'publicdate desc', count:24 }
+  ];
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const first = (value) => Array.isArray(value) ? value[0] : value;
+
+  function stripTags(html) {
+    if (!html) return '';
+    try {
+      const doc = new DOMParser().parseFromString(String(html), 'text/html');
+      return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+    } catch (err) {
+      return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+  }
+
+  function yearOf(value) {
+    if (!value) return '';
+    const match = String(first(value)).match(/\d{4}/);
+    return match ? match[0] : '';
+  }
+
+  function norm(doc) {
+    const subjects = (Array.isArray(doc.subject) ? doc.subject : doc.subject ? [doc.subject] : [])
+      .map((s) => stripTags(String(s)))
+      .filter(Boolean);
+    return {
+      id: doc.identifier,
+      title: stripTags(String(first(doc.title) || doc.identifier || '')),
+      year: yearOf(doc.year),
+      desc: stripTags(first(doc.description) || ''),
+      subjects,
+      downloads: Number(doc.downloads) || 0,
+      rating: Math.min(5, Math.max(0, Number(doc.avg_rating) || 0))
+    };
+  }
+
+  const fmtNum = (n) => new Intl.NumberFormat('es-AR', { notation:'compact', maximumFractionDigits:1 }).format(Number(n) || 0);
+
+  function truncate(text, max) {
+    const value = String(text || '');
+    if (value.length <= max) return value;
+    const cut = value.slice(0, max);
+    const space = cut.lastIndexOf(' ');
+    return (space > max * 0.6 ? cut.slice(0, space) : cut).trim() + '…';
+  }
+
+  async function fetchJSON(url, tries = 2) {
+    let lastError;
+    for (let attempt = 0; attempt < tries; attempt += 1) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    throw lastError || new Error('Error de red');
+  }
+
+  async function search(query, options = {}) {
+    const { rows = 24, page = 1, sort = 'downloads desc' } = options;
+    const params = new URLSearchParams();
+    params.set('q', query);
+    params.set('rows', String(rows));
+    params.set('page', String(page));
+    params.set('output', 'json');
+    if (sort) params.set('sort[]', sort);
+    for (const field of FIELDS) params.append('fl[]', field);
+    const data = await fetchJSON(CFG.api + '?' + params.toString());
+    const response = data && data.response;
+    if (!response) throw new Error('Respuesta inválida del archivo');
+    return {
+      docs: (response.docs || []).map(norm),
+      total: Number(response.numFound) || 0
+    };
+  }
+
+  function loadList() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LIST_KEY) || '[]');
+      const map = new Map();
+      if (Array.isArray(raw)) {
+        for (const movie of raw) {
+          if (movie && movie.id && movie.title) map.set(movie.id, movie);
+        }
+      }
+      return map;
+    } catch (err) {
+      return new Map();
+    }
+  }
+
+  function saveList() {
+    try {
+      localStorage.setItem(LIST_KEY, JSON.stringify(Array.from(state.list.values())));
+    } catch (err) { /* storage lleno o bloqueado: la lista vive en memoria */ }
+  }
+
+  const state = {
+    rows: {},
+    list: loadList(),
+    view: 'home'
+  };
+
+  let trendingPromise = null;
+  function fetchTrending() {
+    if (!trendingPromise) {
+      trendingPromise = search(TRENDING_Q, { rows: 24, sort: 'downloads desc' })
+        .then((result) => result.docs)
+        .catch((error) => {
+          trendingPromise = null;
+          throw error;
+        });
+    }
+    return trendingPromise;
+  }
+
+  function skeletonCards(count = 8) {
+    let html = '';
+    for (let i = 0; i < count; i += 1) html += '<div class="card sk-card sk" aria-hidden="true"></div>';
+    return html;
+  }
+
+  function errBox(message, retry) {
+    const box = document.createElement('div');
+    box.className = 'err-box';
+    const text = document.createElement('span');
+    text.textContent = message;
+    box.append(text);
+    if (retry) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn ghost small';
+      button.textContent = 'Reintentar';
+      button.addEventListener('click', retry);
+      box.append(button);
+    }
+    return box;
+  }
+
+  function card(movie, options = {}) {
+    const { rank = 0 } = options;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'card' + (rank ? ' ranked' : '');
+    button.dataset.id = movie.id;
+    button.setAttribute('role', 'listitem');
+    if (rank) button.dataset.rank = String(rank);
+    button.setAttribute('aria-label', movie.title + (movie.year ? ' (' + movie.year + ')' : ''));
+    const posterUrl = CFG.img + encodeURIComponent(movie.id);
+    button.innerHTML =
+      '<span class="poster">' +
+        '<img loading="lazy" decoding="async" src="' + esc(posterUrl) + '" alt="">' +
+        '<span class="poster-fallback">' + esc(movie.title) + '</span>' +
+        '<span class="card-title">' + esc(movie.title) + '</span>' +
+        '<span class="card-hover">' +
+          '<span class="card-hover-title">' + esc(movie.title) + '</span>' +
+          '<span class="card-hover-meta">' + esc(movie.year || 'Archivo') + (movie.rating ? ' · ★ ' + movie.rating.toFixed(1) : '') + '</span>' +
+          '<span class="card-hover-actions"><span class="mini-play">▶</span><span class="mini-list">' + (state.list.has(movie.id) ? '✓' : '+') + '</span></span>' +
+        '</span>' +
+      '</span>';
+    const image = $('img', button);
+    image.addEventListener('error', () => {
+      image.remove();
+      $('.poster-fallback', button).classList.add('show');
+    }, { once: true });
+    button.addEventListener('click', () => openModal(movie));
+    return button;
+  }
+
+  function makeRow(def) {
+    const section = document.createElement('section');
+    section.className = 'row' + (def.top10 ? ' top10' : '');
+    section.id = 'row-' + def.id;
+    section.innerHTML =
+      '<h2>' + esc(def.title) + '</h2>' +
+      '<div class="row-wrap">' +
+        '<button class="row-arrow left" type="button" aria-label="Desplazar a la izquierda">‹</button>' +
+        '<div class="row-track" role="list"></div>' +
+        '<button class="row-arrow right" type="button" aria-label="Desplazar a la derecha">›</button>' +
+      '</div>';
+    const track = $('.row-track', section);
+    if (def.local) {
+      renderListRow(track);
+    } else {
+      track.innerHTML = skeletonCards(def.top10 ? 10 : 8);
+    }
+    const left = $('.row-arrow.left', section);
+    const right = $('.row-arrow.right', section);
+    left.addEventListener('click', () => track.scrollBy({ left: -track.clientWidth * 0.85, behavior:'smooth' }));
+    right.addEventListener('click', () => track.scrollBy({ left: track.clientWidth * 0.85, behavior:'smooth' }));
+    return section;
+  }
+
+  function renderListRow(track) {
+    const movies = Array.from(state.list.values());
+    track.replaceChildren(...movies.map((movie) => card(movie)));
+  }
+
+  const rowObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      rowObserver.unobserve(entry.target);
+      loadRowSection(entry.target);
+    }
+  }, { rootMargin:'400px 0px' });
+
+  async function loadRowSection(section) {
+    const id = section.id.replace('row-', '');
+    const def = ROW_DEFS.find((item) => item.id === id);
+    if (!def || def.local) return;
+    const track = $('.row-track', section);
+    try {
+      let docs;
+      if (def.id === 'trending') {
+        docs = await fetchTrending();
+        state.rows.trending = docs;
+      } else if (def.from === 'trending') {
+        const all = state.rows.trending && state.rows.trending.length ? state.rows.trending : await fetchTrending();
+        docs = all.slice(0, def.count || 10);
+      } else {
+        const result = await search(def.q, { rows: def.count || 24, sort: def.sort || 'downloads desc' });
+        docs = result.docs;
+        state.rows[id] = docs;
+      }
+      if (!docs.length) throw new Error('Sin resultados');
+      track.replaceChildren(...docs.map((movie, index) => card(movie, { rank: def.top10 ? index + 1 : 0 })));
+    } catch (error) {
+      track.replaceChildren(errBox('No se pudo cargar esta fila.', () => loadRowSection(section)));
+    }
+  }
+
+  function buildRows() {
+    const container = $('#rows');
+    for (const def of ROW_DEFS) {
+      if (def.id === 'mylist' && state.list.size === 0) continue;
+      const section = makeRow(def);
+      container.append(section);
+      if (!def.local) rowObserver.observe(section);
+    }
+  }
+
+  function refreshMyList() {
+    const existing = document.getElementById('row-mylist');
+    const movies = Array.from(state.list.values());
+    if (!movies.length) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) {
+      renderListRow($('.row-track', existing));
+      return;
+    }
+    const def = ROW_DEFS.find((item) => item.id === 'mylist');
+    const section = makeRow(def);
+    const anchor = document.getElementById('row-scifi') || document.getElementById('row-trending');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(section, anchor);
+    else $('#rows').append(section);
+  }
+
+  function renderHero(movie) {
+    const hero = $('#hero');
+    hero.classList.remove('skeleton');
+    const posterUrl = CFG.img + encodeURIComponent(movie.id);
+    hero.innerHTML =
+      '<div class="hero-bg" style="background-image:url(\'' + esc(posterUrl) + '\')"></div>' +
+      '<div class="hero-fade"></div>' +
+      '<div class="hero-content">' +
+        '<div class="hero-kicker">Destacado · Dominio público</div>' +
+        '<h1>' + esc(movie.title) + '</h1>' +
+        '<div class="hero-meta">' +
+          (movie.year ? '<span>' + esc(movie.year) + '</span>' : '') +
+          (movie.rating ? '<span class="star">★ ' + movie.rating.toFixed(1) + '</span>' : '') +
+          (movie.downloads ? '<span>' + fmtNum(movie.downloads) + ' reproducciones</span>' : '') +
+        '</div>' +
+        '<p>' + esc(truncate(movie.desc, 340)) + '</p>' +
+        '<div class="hero-actions">' +
+          '<button class="btn primary" id="hero-play" type="button">▶ Reproducir</button>' +
+          '<button class="btn ghost" id="hero-info" type="button">Más información</button>' +
+        '</div>' +
+      '</div>';
+    $('#hero-play').addEventListener('click', () => openModal(movie, true));
+    $('#hero-info').addEventListener('click', () => openModal(movie));
+  }
+
+  async function initHero() {
+    const hero = $('#hero');
+    try {
+      const docs = await fetchTrending();
+      if (!docs.length) throw new Error('Archivo vacío');
+      const pool = docs.filter((movie) => movie.desc.length > 90 && movie.year && movie.rating >= 3.4 && !/sex|nude|xxx|erotic|adult/i.test(movie.title));
+      const list = pool.length ? pool : docs;
+      const movie = list[Math.floor(Math.random() * Math.min(list.length, 16))];
+      if (!movie) throw new Error('Sin destacado');
+      renderHero(movie);
+    } catch (error) {
+      hero.classList.remove('skeleton');
+      hero.innerHTML =
+        '<div class="hero-content">' +
+          '<div class="hero-kicker">CINEBOX</div>' +
+          '<h1>Cine gratis, directo del archivo.</h1>' +
+          '<p>No se pudo conectar con Internet Archive. Revisá la conexión y reintentá.</p>' +
+          '<div class="hero-actions"><button class="btn primary" id="hero-retry" type="button">Reintentar</button></div>' +
+        '</div>';
+      $('#hero-retry').addEventListener('click', initHero);
+    }
+  }
+
+  /* ---------- modal + player ---------- */
+  const modal = $('#modal');
+  const player = $('#player');
+  const overlay = $('#player-overlay');
+  const statusEl = $('#player-status');
+  const bigPlay = $('#big-play');
+  const partBadge = $('#part-badge');
+  const sourceCache = new Map();
+  let current = null;
+
+  function pickSources(files, id) {
+    const videos = files.filter((file) => /\.(mp4|m4v|webm|ogv)$/i.test(file.name));
+    if (!videos.length) return [];
+    const score = (file) => {
+      const name = file.name.toLowerCase();
+      const format = String(file.format || '').toLowerCase();
+      let value = 0;
+      if (name.endsWith('.mp4')) value += 50;
+      else if (name.endsWith('.m4v')) value += 40;
+      else if (name.endsWith('.webm')) value += 30;
+      else value += 20;
+      if (/h\.?\s*264/.test(format)) value += 4;
+      else if (/mpeg4/.test(format)) value += 3;
+      if (/_512kb|_256kb|_64kb/.test(name)) value -= 2;
+      return value;
+    };
+    const best = Math.max(...videos.map(score));
+    const top = videos.filter((file) => score(file) === best);
+
+    const partInfo = (name) => {
+      let match = name.match(/(\d+)\s*(?:of|de)\s*(\d+)/i);
+      if (match) return { n: Number(match[1]) };
+      match = name.match(/(?:part|parte|cd|disc|disk)[\s._-]*(\d+)/i);
+      if (match) return { n: Number(match[1]) };
+      return null;
+    };
+
+    const withParts = top
+      .map((file) => ({ file, part: partInfo(file.name) }))
+      .filter((item) => item.part);
+    if (withParts.length >= 2 && withParts.length === top.length) {
+      withParts.sort((a, b) => a.part.n - b.part.n);
+      return withParts.map((item) => ({ url: fileUrl(id, item.file.name), label: item.file.name }));
+    }
+
+    top.sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0));
+    return [{ url: fileUrl(id, top[0].name), label: top[0].name }];
+  }
+
+  function fileUrl(id, name) {
+    return CFG.download + encodeURIComponent(id) + '/' + name.split('/').map(encodeURIComponent).join('/');
+  }
+
+  async function resolveSources(id) {
+    if (sourceCache.has(id)) return sourceCache.get(id);
+    const data = await fetchJSON(CFG.meta + encodeURIComponent(id));
+    const sources = pickSources(data.files || [], id);
+    sourceCache.set(id, sources);
+    return sources;
+  }
+
+  function closePlayer() {
+    try { player.pause(); } catch (err) { /* noop */ }
+    player.removeAttribute('src');
+    player.load();
+    overlay.classList.remove('hidden');
+    partBadge.classList.add('hidden');
+    statusEl.textContent = '';
+    bigPlay.disabled = true;
+  }
+
+  function openModal(movie, autoplay = false) {
+    closePlayer();
+    current = { movie, sources: null, idx: 0, ready: false };
+    $('#m-title').textContent = movie.title;
+    const bits = [];
+    if (movie.year) bits.push(movie.year);
+    if (movie.rating) bits.push('★ ' + movie.rating.toFixed(1));
+    if (movie.downloads) bits.push(fmtNum(movie.downloads) + ' reproducciones');
+    $('#m-meta').innerHTML = bits.map((bit) => '<span>' + esc(bit) + '</span>').join('');
+    $('#m-desc').textContent = movie.desc || 'Sin descripción. Esta película forma parte del archivo público de Internet Archive.';
+    $('#m-tags').replaceChildren(...movie.subjects.slice(0, 8).map((subject) => {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = subject;
+      return tag;
+    }));
+    $('#m-src').href = CFG.details + encodeURIComponent(movie.id);
+    updateListButton();
+    player.poster = CFG.img + encodeURIComponent(movie.id);
+    overlay.classList.remove('hidden');
+    partBadge.classList.add('hidden');
+    statusEl.textContent = 'Buscando fuente…';
+    bigPlay.disabled = true;
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+    $('.modal-close').focus({ preventScroll: true });
+
+    const targetId = movie.id;
+    resolveSources(movie.id).then((sources) => {
+      if (!current || current.movie.id !== targetId) return;
+      current.sources = sources;
+      current.ready = sources.length > 0;
+      bigPlay.disabled = !current.ready;
+      statusEl.textContent = sources.length
+        ? (sources.length > 1 ? 'Reproducir · ' + sources.length + ' partes' : '')
+        : 'Esta copia no tiene video reproducible. Abrí la ficha en Archive.org.';
+      if (autoplay && current.ready) startPlayback();
+    }).catch(() => {
+      if (!current || current.movie.id !== targetId) return;
+      statusEl.textContent = 'No se pudo consultar la fuente. Reintentá en unos segundos.';
+      bigPlay.disabled = false;
+    });
+  }
+
+  function closeModal() {
+    current = null;
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('locked');
+    closePlayer();
+  }
+
+  function updatePartBadge() {
+    if (!current || !current.sources || current.sources.length < 2) {
+      partBadge.classList.add('hidden');
+      return;
+    }
+    partBadge.textContent = 'Parte ' + (current.idx + 1) + ' de ' + current.sources.length;
+    partBadge.classList.remove('hidden');
+  }
+
+  function startPlayback() {
+    if (!current || !current.ready || !current.sources) return;
+    const source = current.sources[current.idx];
+    if (!source) return;
+    overlay.classList.add('hidden');
+    player.src = source.url;
+    const attempt = player.play();
+    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => { /* autoplay bloqueado: quedan los controles */ });
+    updatePartBadge();
+  }
+
+  player.addEventListener('ended', () => {
+    if (!current || !current.sources) return;
+    if (current.idx < current.sources.length - 1) {
+      current.idx += 1;
+      player.src = current.sources[current.idx].url;
+      const attempt = player.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+      updatePartBadge();
+    } else {
+      overlay.classList.remove('hidden');
+      bigPlay.disabled = false;
+      statusEl.textContent = 'Fin de la película.';
+    }
+  });
+
+  player.addEventListener('error', () => {
+    if (!current) return;
+    overlay.classList.remove('hidden');
+    bigPlay.disabled = false;
+    statusEl.textContent = 'No se pudo reproducir esta copia. Probá otra película o abrí la ficha en Archive.org.';
+  });
+
+  function updateListButton() {
+    if (!current) return;
+    const inList = state.list.has(current.movie.id);
+    $('#m-list').textContent = inList ? '✓ En mi lista' : '+ Mi lista';
+  }
+
+  function toggleList(movie) {
+    const wasInList = state.list.has(movie.id);
+    if (wasInList) state.list.delete(movie.id);
+    else state.list.set(movie.id, movie);
+    saveList();
+    updateListButton();
+    refreshMyList();
+    const escapedId = (window.CSS && CSS.escape) ? CSS.escape(movie.id) : movie.id.replace(/"/g, '\\"');
+    $$('.card[data-id="' + escapedId + '"] .mini-list').forEach((node) => {
+      node.textContent = wasInList ? '+' : '✓';
+    });
+  }
+
+  /* ---------- search ---------- */
+  let searchState = null;
+
+  function runSearch(query) {
+    const q = String(query || '').trim();
+    if (!q) {
+      goHome();
+      return;
+    }
+    state.view = 'search';
+    $('#home').classList.add('hidden');
+    const view = $('#search-view');
+    view.classList.remove('hidden');
+    view.innerHTML =
+      '<div class="search-head">' +
+        '<h2>Resultados para <span>“' + esc(q) + '”</span></h2>' +
+        '<p class="search-count" id="search-count"></p>' +
+      '</div>' +
+      '<div class="grid" id="search-grid">' + skeletonCards(12) + '</div>' +
+      '<div class="search-foot"><button id="load-more" class="btn ghost hidden" type="button">Cargar más</button></div>';
+    window.scrollTo({ top:0, behavior:'auto' });
+    searchState = { q, page:1, docs:[], total:0 };
+    search(q + ' AND mediatype:movies', { rows:24, page:1, sort:'downloads desc' })
+      .then((result) => {
+        if (!searchState || searchState.q !== q) return;
+        searchState.total = result.total;
+        searchState.docs = result.docs;
+        renderSearchResults();
+      })
+      .catch(() => {
+        if (!searchState || searchState.q !== q) return;
+        const grid = $('#search-grid');
+        if (grid) grid.replaceChildren(errBox('La búsqueda falló. Probá con otras palabras.'));
+      });
+  }
+
+  function renderSearchResults() {
+    if (!searchState) return;
+    const grid = $('#search-grid');
+    if (!grid) return;
+    grid.replaceChildren(...searchState.docs.map((movie) => card(movie)));
+    const count = $('#search-count');
+    if (count) count.textContent = searchState.total.toLocaleString('es-AR') + ' películas encontradas';
+    const more = $('#load-more');
+    if (more) {
+      const hasMore = searchState.docs.length < searchState.total && searchState.docs.length > 0;
+      more.classList.toggle('hidden', !hasMore);
+      more.textContent = 'Cargar más';
+      more.disabled = false;
+      more.onclick = loadMore;
+    }
+  }
+
+  async function loadMore() {
+    if (!searchState) return;
+    const more = $('#load-more');
+    if (more) {
+      more.disabled = true;
+      more.textContent = 'Cargando…';
+    }
+    try {
+      const result = await search(searchState.q + ' AND mediatype:movies', {
+        rows:24,
+        page:searchState.page + 1,
+        sort:'downloads desc'
+      });
+      searchState.page += 1;
+      searchState.total = result.total;
+      searchState.docs = searchState.docs.concat(result.docs);
+      renderSearchResults();
+    } catch (error) {
+      if (more) {
+        more.disabled = false;
+        more.textContent = 'Error. Reintentar';
+      }
+    }
+  }
+
+  function goHome() {
+    state.view = 'home';
+    const view = $('#search-view');
+    if (view) {
+      view.classList.add('hidden');
+      view.innerHTML = '';
+    }
+    $('#home').classList.remove('hidden');
+    const input = $('#search-input');
+    if (input) input.value = '';
+    searchState = null;
+    window.scrollTo({ top:0, behavior:'auto' });
+  }
+
+  /* ---------- wiring ---------- */
+  function bindHeader() {
+    const topbar = $('#topbar');
+    window.addEventListener('scroll', () => {
+      topbar.classList.toggle('scrolled', window.scrollY > 30);
+    }, { passive:true });
+
+    $('#logo').addEventListener('click', (event) => {
+      event.preventDefault();
+      goHome();
+    });
+
+    $$('.nav a[data-goto]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const id = link.dataset.goto;
+        goHome();
+        requestAnimationFrame(() => {
+          const target = document.getElementById('row-' + id);
+          if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+        });
+      });
+    });
+
+    $('#random-btn').addEventListener('click', async () => {
+      try {
+        const docs = await fetchTrending();
+        if (!docs.length) return;
+        const movie = docs[Math.floor(Math.random() * Math.min(docs.length, 24))];
+        openModal(movie);
+      } catch (error) { /* la fila de tendencias ya muestra el error */ }
+    });
+  }
+
+  function bindSearch() {
+    $('#search-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      runSearch($('#search-input').value);
+    });
+    $('#search-input').addEventListener('search', () => {
+      if (!$('#search-input').value.trim()) goHome();
+    });
+  }
+
+  function bindModal() {
+    $$('[data-close]').forEach((node) => node.addEventListener('click', closeModal));
+    bigPlay.addEventListener('click', startPlayback);
+    $('#m-list').addEventListener('click', () => {
+      if (current) toggleList(current.movie);
+    });
+  }
+
+  function bindKeys() {
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      if (event.key === '/' && document.activeElement !== $('#search-input')) {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (!/INPUT|TEXTAREA|SELECT/.test(tag)) {
+          event.preventDefault();
+          $('#search-input').focus();
+        }
+      }
+    });
+  }
+
+  function init() {
+    buildRows();
+    initHero();
+    bindHeader();
+    bindSearch();
+    bindModal();
+    bindKeys();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

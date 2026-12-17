@@ -1,0 +1,9 @@
+LAUCRAFT-ESTADO.md
+.laucraftignore
+__pycache__/
+node_modules/
+.pytest_cache/
+.ruff_cache/
+venv/
+_draft/
+HANDOFF.md
