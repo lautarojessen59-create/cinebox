@@ -1,23 +1,59 @@
-# CINEBOX — cine gratis estilo Netflix sobre Internet Archive
+# CINEBOX — películas y series gratis, estilo Netflix
 
-Sitio estático de una sola página (`index.html`) que muestra películas subidas por la comunidad y de dominio público, con estética Netflix (hero destacado, filas por género, Top 10, hover con acciones, ficha en modal y reproductor integrado).
+Sitio estático de una sola página (`index.html`) con catálogo moderno de películas y series (incluidos estrenos), búsqueda unificada, filas por género, Top 10, hero destacado, ficha en modal, lista personal y reproductor integrado.
 
-No tiene backend propio: el navegador consulta la API pública de Internet Archive y reproduce los archivos directamente desde los servidores de Archive.org. No hay claves, cuentas ni build step.
+No tiene backend ni build step: el navegador consulta metadatos públicos de Cinemeta (catálogo tipo Stremio basado en IMDb/TMDB), reproduce desde servidores de embed de terceros y, para clásicos, directamente desde Internet Archive.
+
+- **URL pública**: https://lautarojessen59-create.github.io/cinebox/
+- **Repo**: https://github.com/lautarojessen59-create/cinebox
 
 ## Cómo funciona
 
-- **Búsqueda**: `https://archive.org/advancedsearch.php` (JSON, CORS `*`) con colecciones y materias de Archive.org.
-- **Ficha y video**: `https://archive.org/metadata/{id}` para listar archivos; se elige el mejor video (prioridad MP4 h.264 → MP4 → M4V → WebM → OGV) y se arma la URL `https://archive.org/download/{id}/{archivo}`.
-- **Portadas**: `https://archive.org/services/img/{id}`.
-- **Multiparte**: si la copia está partida (`1of5`, `part1`, etc.) se arma una playlist automática y el reproductor encadena las partes con badge "Parte X de N".
-- **Mi lista**: se guarda en `localStorage` (`cinebox:list`).
-- **Búsqueda**: input del header; Enter busca, "Cargar más" pagina de a 24.
-- **Sorpréndeme**: abre una película al azar de tendencias.
+### Catálogo general (películas y series, incluidos estrenos)
+
+- **Metadatos y catálogos**: API pública de Cinemeta (`https://v3-cinemeta.strem.io`, CORS `*`). Catálogos usados:
+  - `/catalog/movie/top.json` — populares (paginado con `skip=50, 100, …`).
+  - `/catalog/movie/year.json` — estrenos y novedades.
+  - `/catalog/movie/imdbRating.json` — mejor valoradas.
+  - Equivalentes `series/top`, `series/year`, `series/imdbRating`.
+  - Filtro por género: `/catalog/{type}/{cat}/genre={Género}.json` (19 géneros de películas, 22 de series).
+  - Búsqueda: `/catalog/{type}/{cat}/search={q}.json` (20 resultados por catálogo; se consultan 6 catálogos y se fusionan y ordenan por coincidencia de título + rating).
+- **Fichas y episodios**: `/meta/series/{id}.json` devuelve temporadas y episodios (`videos[]`) con nombre, número, sinopsis, rating y miniatura (`episodes.metahub.space`).
+- **Portadas**: `images.metahub.space/poster/small/{id}/img`; fondos del hero: `images.metahub.space/background/medium/{id}/img`; logos: `metahub.space/logo/medium/{id}/img`.
+- **Reproducción**: iframe embebido con 5 servidores intercambiables (chips "Servidor" en la ficha). Orden actual:
+
+  | Servidor | Película | Serie | Estado verificado |
+  |---|---|---|---|
+  | VidFast (`vidfast.vc`) | `/movie/{id}` | `/tv/{id}/{s}/{e}` | Película y serie OK (probado "The Odyssey" 2026 y Breaking Bad T1E1) |
+  | VidLink (`vidlink.pro`) | `/movie/{id}` | `/tv/{id}/{s}/{e}` | Película OK; serie devolvió error 500 en la prueba (queda como alternativa) |
+  | VidSrc (`vidsrc.sh`) | `/embed/movie?imdb={id}` | `/embed/tv?imdb={id}&season={s}&episode={e}` | Película y serie OK (requiere tocar el play del póster) |
+  | VidNest (`vidnest.fun`) | `/movie/{id}` | `/tv/{id}/{s}/{e}` | Carga lento; respaldo |
+  | VidSrc 2 (`vidsrc.to`) | `/embed/movie/{id}` | `/embed/tv/{id}/{s}/{e}` | Funciona pero muestra un aviso publicitario antes de reproducir |
+
+  Descartados tras probar: 2Embed (captcha), VidBinge (pantalla negra), VidSrc 2 (`vidsrc.net`, negro), Videasy (página en blanco), `vidsrc.xyz`/`vidsrc.pro`/`vidsrc.in`/`vidsrc.icu`/`embed.su`/`moviesapi.club`/`111movies.com` (HTTP 502).
+
+### Clásicos gratis (Internet Archive)
+
+- **Búsqueda**: `https://archive.org/advancedsearch.php` (JSON, CORS `*`). Todas las consultas agregan `format:(MPEG4)` para excluir ítems sin video reproducible: de 30.717 películas de `feature_films` quedan 22.487 reproducibles.
+- **Ficha y video**: `https://archive.org/metadata/{id}`; se elige el mejor video (prioridad MP4 h.264 → MP4 → M4V → WebM → OGV) y se arma `https://archive.org/download/{id}/{archivo}`.
+- **Multiparte**: copias con `1of5`, `part1`, etc. se encadenan como playlist con badge "Parte X de N".
+- **Clásicos destacados**: la fila principal filtra `avg_rating:[3.5 TO 5]` (3.111 títulos) para evitar basura; las filas por género usan `subject:`.
+- **Series de TV clásicas**: `collection:classic_tv AND mediatype:movies AND format:(MPEG4)` (7.651 ítems reproducibles).
+
+### Interfaz
+
+- **Hero**: película destacada de `movie/top` con fondo desenfocado, logo, año, rating, duración y sinopsis.
+- **Filas**: 2 de películas + 8 de géneros + Top 10 numerado + Mi lista + 6 de series + 7 del archivo. Carga diferida con `IntersectionObserver`.
+- **Explorar**: vista dedicada con filtros de tipo (Películas/Series), orden (Tendencias/Estrenos/Mejor valoradas) y género; scroll infinito de a 50 títulos (`skip`), sin tope práctico.
+- **Búsqueda**: un solo buscador para catálogo general (6 catálogos Cinemeta fusionados, hasta 120 resultados) + clásicos del archivo (18 por página, "Ver más clásicos").
+- **Mi lista**: `localStorage` (`cinebox:list:v2`), migra la lista vieja (`cinebox:list`).
+- **Enlaces directos**: `#/ver/c:movie:tt0133093`, `#/ver/c:series:tt0903747`, `#/ver/a:{identifier}` abren la ficha al cargar.
 - **Teclado**: `Esc` cierra el modal; `/` enfoca la búsqueda.
+- **Mobile**: menú hamburguesa, grilla adaptable, modal a pantalla completa.
 
 ## Probar local
 
-Doble clic en `index.html` alcanza (Archive.org permite CORS desde cualquier origen). Si preferís servidor:
+Doble clic en `index.html` alcanza (las APIs permiten CORS desde cualquier origen). Si preferís servidor:
 
 ```powershell
 cd <carpeta-del-proyecto>
@@ -25,69 +61,50 @@ python -m http.server 8765
 # abrir http://127.0.0.1:8765
 ```
 
-## Publicar (URL pública)
+## Publicar
 
-El sitio no necesita configuración: cualquier hosting estático sirve.
+El sitio es estático: cualquier hosting sirve. Está publicado con GitHub Pages desde `main` (raíz del repo). Para actualizar: `git push` a `main`; Pages reconstruye solo.
 
-- **Netlify (30 s)**: entrar a https://app.netlify.com/drop y arrastrar la carpeta `cinebox`. Netlify da una URL `https://<nombre>.netlify.app`.
-- **Vercel**: `npx vercel --prod` dentro de la carpeta (o importar el repo en vercel.com).
-- **Cloudflare Pages**: https://pages.cloudflare.com → "Direct Upload" → arrastrar la carpeta.
-- **GitHub Pages**: subir `index.html` a un repo y activar Pages (Settings → Pages → Deploy from branch).
+- **GitHub Pages**: Settings → Pages → Deploy from branch `main` / `/`.
+- **Netlify / Cloudflare Pages**: arrastrar la carpeta o conectar el repo (sin build command).
 
-No hace falta `netlify.toml`, ni build command, ni variables de entorno.
+## Personalizar
 
-## Personalizar filas
+En `index.html`:
 
-En `index.html`, dentro del `<script>`, está `ROW_DEFS`. Cada fila es un objeto:
+- `ROWS` — filas de la portada. Cada una:
+  - `{ id, title, type:'movie'|'series', cat:'top'|'year'|'imdbRating', genre, count }` para Cinemeta.
+  - `{ id, title, source:'archive', q, sort, count }` para Internet Archive.
+  - `top10: true` + `reuse:'cine-trending'` para numerar el Top 10.
+  - `local: true` para "Mi lista".
+- `PROVIDERS` — servidores de reproducción (plantillas `movie(id)` y `tv(id, s, e)`). El orden define el servidor por defecto.
+- `MOVIE_GENRES` / `SERIES_GENRES` / `GENRE_ES` — chips de género en "Explorar".
+- `archiveSearch()` — siempre agrega `format:(MPEG4)` salvo que la consulta ya lo incluya.
 
-```js
-{ id:'scifi', title:'Ciencia ficción', q:'mediatype:movies AND subject:"science fiction"', sort:'downloads desc', count:24 }
-```
+## Verificación (17/12/2026)
 
-- `q`: consulta en la sintaxis de Archive.org (colecciones `collection:feature_films`, `collection:silent_films`, materias `subject:"film noir"`, rangos `year:[1950 TO 1959]`, etc.).
-- `sort`: `downloads desc`, `publicdate desc`, `rating desc`, etc.
-- `count`: cantidad de tarjetas.
-- `top10: true` + `from:'trending'`: fila Top 10 numerada.
-- `local: true`: fila "Mi lista".
-
-El hero usa `TRENDING_Q` y elige al azar entre las primeras 16 películas con rating ≥ 3.4, año y descripción decente, filtradas para que no salgan títulos subidos de tono en el banner.
-
-## Fuentes investigadas (diciembre 2026)
-
-Archive.org (los números son de su propia API):
-
-- `collection:feature_films AND mediatype:movies`: 30.717 películas.
-- `mediatype:movies AND subject:"science fiction"`: 9.078.
-- `collection:feature_films AND subject:horror`: 1.227.
-- `collection:feature_films AND subject:"film noir"`: 1.195.
-- `collection:feature_films AND subject:comedy`: 1.736.
-- `collection:feature_films AND subject:drama`: 3.583.
-- `collection:feature_films AND subject:western`: 726.
-- `collection:silent_films`: 3.524.
-- `mediatype:movies AND subject:animation`: 133.262.
-- `collection:feature_films AND year:[1950 TO 1959]`: 2.203.
-- CORS verificado en `advancedsearch.php` y `/metadata`: `Access-Control-Allow-Origin: *`. Streams verificados con `Range` (HTTP 206, `video/mp4`, `Accept-Ranges: bytes`).
-
-GitHub (búsqueda vía API, repos relevantes encontrados):
-
-- `yelabb/cinedantan` (58★) — streaming de películas de dominio público desde Archive.org; referencia de fuentes.
-- `select/movies-deluxe` (19★) — catálogo de películas libres de Archive.org y YouTube.
-- `samuelpetroline/stremio-archive.org-addon` (6★) — addon de Stremio con contenido de Archive.org.
-- `GorvGoyl/Clone-Wars` (37.390★) — lista de clones open source (incluye clones de Netflix).
-- `SheerWill007/Netflex` (6★) — frontend Next.js + API Express con HLS (necesita backend propio; descartado para este sitio sin servidor).
-
-GitHub no sirve para alojar el catálogo en sí (límite de tamaño por repo, archivos grandes bloqueados y reclamos DMCA); Archive.org es el que da streaming directo y gratuito con rango HTTP. GitHub quedó como referencia de UI y fuentes, no como origen de video.
+- Home local: 0 errores propios de consola; 25 filas, 234 tarjetas cargadas al hacer scroll; hero con fondo y logo.
+- Búsqueda "breaking bad": 20 resultados (13 películas, 7 series) + 6 clásicos del archivo; primera coincidencia Breaking Bad (serie).
+- Serie: 5 temporadas, 12 episodios en T1, miniaturas; VidFast reproduce `S1:E1` (iframe `vidfast.vc/tv/tt0903747/1/1`).
+- Película: "The Odyssey" (2026) reproduce en VidFast y VidLink; `vidsrc.sh` también con play manual.
+- Explorar: 50 → 100 tarjetas por scroll infinito; cambio de tipo Series → Películas recarga y sigue paginando.
+- Mi lista: guarda, muestra badge ✓ y persiste en `localStorage`.
+- Archivo: "Sex Madness" (1938) reproduce directo desde Archive.org (`readyState 4`, 51:57, `Accept-Ranges`).
+- Público (GitHub Pages): verificado tras cada despliegue.
 
 ## Límites conocidos
 
-- Las portadas de `services/img/{id}` son miniaturas de ~180 px; se ven bien en tarjetas 16:9 (estilo Netflix) y el hero las desenfoca como fondo. No hay pósters en alta resolución sin consultar metadatos ítem por ítem.
-- Algunas copias solo tienen formatos no reproducibles por navegador (`.avi`, `.mpg`, `.mkv`): el modal muestra "Esta copia no tiene video reproducible" y el enlace a la ficha en Archive.org.
-- Algunas copias están divididas en partes: se reproducen encadenadas automáticamente.
-- El catálogo depende de la disponibilidad de Archive.org; si la API falla, cada fila muestra "Reintentar".
-- Si el navegador bloquea el autoplay del botón "Reproducir" del hero, el video queda cargado con los controles visibles para darle play manual.
-- La búsqueda libre usa la sintaxis de Archive.org; caracteres raros (comillas, dos puntos) pueden romper la consulta y mostrar el cartel de error.
+- Los servidores de embed son de terceros: pueden caer, cambiar de dominio, mostrar publicidad o abrir pestañas; por eso hay 5 alternativas y se puede cambiar sin salir de la ficha. No hay forma de detectar desde el navegador si el iframe cargó un video o un error (política de mismo origen), así que la detección es visual.
+- La búsqueda de Cinemeta devuelve hasta 20 resultados por catálogo (máximo 120 fusionados); para catálogo completo está "Explorar" con scroll infinito.
+- Algunos títulos sin póster en IMDb muestran la tarjeta con el título (fallback).
+- Las portadas de Archive.org son miniaturas de ~180 px.
+- La ficha no incluye reparto ni tráiler (no se muestran en la interfaz).
+- Depende de las APIs públicas de Cinemeta y Archive.org; si fallan, cada fila muestra "Reintentar".
+- Aviso legal: CINEBOX no aloja contenido; los metadatos son públicos y la reproducción ocurre en servidores de terceros. El uso es responsabilidad de cada usuario.
 
 ## Archivos
 
 - `index.html` — todo el sitio (HTML + CSS + JS, sin dependencias).
 - `README.md` — este documento.
+- `CHANGELOG.md` — historial de versiones.
+- `LAUCRAFT-ESTADO.md` — estado interno de Laucraft (ignorado por git y por el empaquetador).
