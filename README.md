@@ -92,6 +92,7 @@ En `index.html`:
 - Película: "The Odyssey" (2026) y "The Matrix" (1999) reproducen en VidFast; VidLink y `vidsrc.sh` también con play manual.
 - Explorar: 50 → 100 tarjetas por scroll infinito; cambio de tipo Series → Películas recarga y sigue paginando.
 - Mi lista: guarda, muestra badge ✓ y persiste en `localStorage`.
+- Mobile (390×844): menú hamburguesa que cierra al tocar afuera, hero y filas sin desborde horizontal, modal a pantalla completa.
 - Archivo: "Sex Madness" (1938) reproduce directo desde Archive.org (`readyState 4`, 51:57, `Accept-Ranges`).
 - Público (GitHub Pages): verificado tras cada despliegue.
 

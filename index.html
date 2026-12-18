@@ -51,7 +51,7 @@ button{font-family:inherit}
 .hero-content{position:relative;z-index:2;max-width:680px;padding-top:0}
 .hero-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.24em;color:#d0d0d0;margin-bottom:16px;text-transform:uppercase}
 .hero-kicker::before{content:"";width:18px;height:2px;background:var(--red)}
-.hero-logo{max-width:min(420px,62vw);max-height:150px;object-fit:contain;object-position:left bottom;margin:0 0 16px;display:block;filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
+.hero-logo{max-width:min(420px,62vw);max-height:150px;object-fit:contain;object-position:left bottom;margin:0 0 16px;display:block;filter:drop-shadow(0 0 1px rgba(255,255,255,.45)) drop-shadow(0 4px 18px rgba(0,0,0,.8)) brightness(1.14)}
 .hero h1{margin:0 0 16px;font-size:clamp(2rem,5vw,4.1rem);line-height:1.03;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.55)}
 .hero-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#cfcfcf;font-size:.92rem;margin-bottom:14px}
 .hero-meta .star{color:#f5c518}
@@ -220,6 +220,7 @@ footer strong{color:#d8d8d8}
   .row.top10 .row-track{padding-left:calc(16px + 22px)}
   .hero{padding:96px 16px 8vh}
   .hero-content{padding-top:0}
+  .rows{margin-top:0;padding-top:14px}
   .page{padding:84px 16px 60px}
   .page-head h2{font-size:1.35rem}
   .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
