@@ -85,9 +85,11 @@ En `index.html`:
 ## Verificación (17/12/2026)
 
 - Home local: 0 errores propios de consola; 25 filas, 234 tarjetas cargadas al hacer scroll; hero con fondo y logo.
-- Búsqueda "breaking bad": 20 resultados (13 películas, 7 series) + 6 clásicos del archivo; primera coincidencia Breaking Bad (serie).
+- Búsqueda "breaking bad": 20 resultados (13 películas, 7 series) + clásicos del archivo por título; primera coincidencia Breaking Bad (serie).
+- Búsqueda "the matrix": primera coincidencia The Matrix (película) y en el archivo aparecen The Matrix y The Matrix Reloaded.
+- Fichas desde búsqueda: al abrir un resultado sin metadatos se completa solo con `/meta/{tipo}/{id}.json` (sinopsis, rating, géneros, duración y episodios).
 - Serie: 5 temporadas, 12 episodios en T1, miniaturas; VidFast reproduce `S1:E1` (iframe `vidfast.vc/tv/tt0903747/1/1`).
-- Película: "The Odyssey" (2026) reproduce en VidFast y VidLink; `vidsrc.sh` también con play manual.
+- Película: "The Odyssey" (2026) y "The Matrix" (1999) reproducen en VidFast; VidLink y `vidsrc.sh` también con play manual.
 - Explorar: 50 → 100 tarjetas por scroll infinito; cambio de tipo Series → Películas recarga y sigue paginando.
 - Mi lista: guarda, muestra badge ✓ y persiste en `localStorage`.
 - Archivo: "Sex Madness" (1938) reproduce directo desde Archive.org (`readyState 4`, 51:57, `Accept-Ranges`).

@@ -1166,6 +1166,50 @@ footer strong{color:#d8d8d8}
     note.classList.remove('hidden');
   }
 
+  function renderModalInfo(item) {
+    $('#m-title').textContent = item.title;
+    const metaBits = [
+      item.year ? esc(item.year) : '',
+      item.type === 'series' ? 'Serie' : 'Película',
+      item.rating ? '<span class="star">★ ' + item.rating.toFixed(1) + '</span>' : '',
+      item.runtime ? esc(item.runtime) : '',
+      item.provider === 'archive' ? 'Internet Archive' : 'Full HD'
+    ].filter(Boolean);
+    $('#m-meta').innerHTML = metaBits.map((bit) => '<span>' + bit + '</span>').join('');
+    $('#m-desc').textContent = item.desc || 'Sin sinopsis disponible para este título.';
+    $('#m-tags').replaceChildren(...(item.genres || []).slice(0, 8).map((genre) => {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = GENRE_ES[genre] || genre;
+      return tag;
+    }));
+  }
+
+  function needsMeta(item) {
+    if (item.provider !== 'cine' || item._enriched || !item.id) return false;
+    return !item.desc || !item.rating || !(item.genres && item.genres.length) || !item.runtime || (item.type === 'series' && !item.videos);
+  }
+
+  async function enrichItem(item) {
+    const data = await fetchJSON(CINE + '/meta/' + item.type + '/' + item.id + '.json');
+    const meta = data && data.meta;
+    if (!meta) return item;
+    const full = normCine(meta, item.type);
+    item._enriched = true;
+    item.title = item.title || full.title;
+    item.year = full.year || item.year;
+    item.rating = full.rating || item.rating;
+    item.runtime = full.runtime || item.runtime;
+    if (full.genres && full.genres.length) item.genres = full.genres;
+    if (full.desc) item.desc = full.desc;
+    if (!item.poster && full.poster) item.poster = full.poster;
+    if (!item.backdrop && full.backdrop) item.backdrop = full.backdrop;
+    if (!item.logo && full.logo) item.logo = full.logo;
+    if (full.cast && full.cast.length) item.cast = full.cast;
+    if (full.videos && full.videos.length) item.videos = full.videos;
+    return item;
+  }
+
   async function openItem(item, opts = {}) {
     clearPlayer();
     current = {
@@ -1183,22 +1227,7 @@ footer strong{color:#d8d8d8}
       current.episode = firstVideo ? Number(firstVideo.number || firstVideo.episode) : 1;
     }
 
-    $('#m-title').textContent = item.title;
-    const metaBits = [
-      item.year ? esc(item.year) : '',
-      item.type === 'series' ? 'Serie' : 'Película',
-      item.rating ? '<span class="star">★ ' + item.rating.toFixed(1) + '</span>' : '',
-      item.runtime ? esc(item.runtime) : '',
-      item.provider === 'archive' ? 'Internet Archive' : 'Full HD'
-    ].filter(Boolean);
-    $('#m-meta').innerHTML = metaBits.map((bit) => '<span>' + bit + '</span>').join('');
-    $('#m-desc').textContent = item.desc || 'Sin sinopsis disponible para este título.';
-    $('#m-tags').replaceChildren(...(item.genres || []).slice(0, 8).map((genre) => {
-      const tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.textContent = GENRE_ES[genre] || genre;
-      return tag;
-    }));
+    renderModalInfo(item);
 
     const links = $('#m-links');
     links.innerHTML = '';
@@ -1234,8 +1263,42 @@ footer strong{color:#d8d8d8}
         if (!item.videos) {
           $('#m-episodes').classList.remove('hidden');
           $('#m-episodes').innerHTML = '<div class="load-note">Cargando episodios…</div>';
-          loadSeriesVideos(item);
         }
+      }
+      if (needsMeta(item)) {
+        enrichItem(item).then(() => {
+          if (!current || current.item.key !== item.key) return;
+          renderModalInfo(item);
+          if (item.type === 'series') {
+            if (item.videos && item.videos.length) {
+              const hasCurrent = item.videos.some((video) => (Number(video.season) || 1) === current.season && (Number(video.number || video.episode) || 1) === current.episode);
+              if (!hasCurrent) {
+                current.season = Number(item.videos[0].season) || 1;
+                current.episode = Number(item.videos[0].number || item.videos[0].episode) || 1;
+                renderEpisodes();
+                mountEmbed();
+              } else {
+                renderEpisodes();
+              }
+            } else {
+              const box = $('#m-episodes');
+              box.classList.remove('hidden');
+              box.innerHTML = '<div class="load-note">Sin lista de episodios disponible. Usá el reproductor para ver la serie.</div>';
+            }
+          }
+          if (state.list.has(item.key)) {
+            state.list.set(item.key, item);
+            saveList();
+            refreshMyList();
+          }
+        }).catch(() => {
+          if (!current || current.item.key !== item.key) return;
+          if (item.type === 'series' && !item.videos) {
+            const box = $('#m-episodes');
+            box.classList.remove('hidden');
+            box.innerHTML = '<div class="load-note">No se pudo cargar la lista de episodios. El reproductor sigue disponible.</div>';
+          }
+        });
       }
       mountEmbed();
     } else {
@@ -1319,27 +1382,6 @@ footer strong{color:#d8d8d8}
   }
 
   /* ---------- series ---------- */
-  async function loadSeriesVideos(item) {
-    try {
-      const data = await fetchJSON(CINE + '/meta/series/' + item.id + '.json');
-      const videos = (data && data.meta && data.meta.videos) || [];
-      item.videos = videos;
-      if (!videos.length) throw new Error('sin episodios');
-      if (current && current.item.key === item.key) {
-        current.season = Number(videos[0].season) || 1;
-        current.episode = Number(videos[0].number || videos[0].episode) || 1;
-        renderEpisodes();
-        mountEmbed();
-      }
-    } catch (error) {
-      const box = $('#m-episodes');
-      if (box && current && current.item.key === item.key) {
-        box.classList.remove('hidden');
-        box.innerHTML = '<div class="load-note">No se pudo cargar la lista de episodios. El reproductor sigue disponible.</div>';
-      }
-    }
-  }
-
   function seasonsOf(videos) {
     const map = new Map();
     for (const video of videos) {
