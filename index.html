@@ -30,18 +30,21 @@ button{font-family:inherit}
 /* ---------- top bar ---------- */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:60;height:68px;padding:0 4vw;display:flex;align-items:center;background:linear-gradient(180deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.6) 60%,transparent 100%);transition:background .25s ease}
 .topbar.scrolled{background:#0b0b0b;border-bottom:1px solid #1e1e1e}
-.topbar-inner{display:flex;align-items:center;gap:24px;width:100%}
+.topbar-inner{display:flex;align-items:center;gap:18px;width:100%}
 .logo{font-size:1.65rem;font-weight:900;letter-spacing:-.055em;color:var(--red);text-decoration:none;flex:none}
-.nav{display:flex;gap:18px;font-size:.88rem;white-space:nowrap}
+.nav{display:flex;gap:16px;font-size:.88rem;white-space:nowrap}
 .nav a{color:#d7d7d7;text-decoration:none;opacity:.85;transition:opacity .15s;cursor:pointer}
 .nav a:hover,.nav a.active{opacity:1;color:#fff}
+.nav a.active{font-weight:700;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:6px}
 .search{position:relative;margin-left:auto;flex:none}
 .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#9a9a9a;font-size:1rem;pointer-events:none}
-.search input{width:240px;max-width:40vw;padding:8px 12px 8px 32px;border-radius:4px;border:1px solid #3a3a3a;background:rgba(0,0,0,.65);color:#fff;font-size:.88rem;outline:none;transition:width .25s ease,border-color .2s}
-.search input:focus{width:320px;border-color:#7a7a7a}
+.search input{width:220px;max-width:40vw;padding:8px 12px 8px 32px;border-radius:4px;border:1px solid #3a3a3a;background:rgba(0,0,0,.65);color:#fff;font-size:.88rem;outline:none;transition:width .25s ease,border-color .2s}
+.search input:focus{width:280px;border-color:#7a7a7a}
 .search input::placeholder{color:#8d8d8d}
 .icon-btn{flex:none;background:transparent;border:1px solid #4a4a4a;color:#e6e6e6;padding:8px 14px;border-radius:4px;font-size:.82rem;cursor:pointer;transition:border-color .2s,color .2s}
 .icon-btn:hover{border-color:#8a8a8a;color:#fff}
+.gear-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px}
+.gear-btn .gear-ico{font-size:1rem;line-height:1}
 .menu-btn{display:none;background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer;padding:4px 6px;line-height:1}
 
 /* ---------- hero ---------- */
@@ -72,7 +75,10 @@ button{font-family:inherit}
 /* ---------- rows ---------- */
 .rows{position:relative;z-index:3;margin-top:-9vh;padding-bottom:30px}
 .row{margin:0 0 30px;scroll-margin-top:86px}
-.row h2{font-size:1.28rem;margin:0 0 10px;padding:0 4vw;font-weight:700;letter-spacing:-.01em}
+.row-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4vw;margin:0 0 10px}
+.row h2{font-size:1.28rem;margin:0;padding:0;font-weight:700;letter-spacing:-.01em}
+.row-more{flex:none;background:none;border:0;color:#b5b5b5;font-size:.8rem;font-weight:600;cursor:pointer;padding:4px 2px;white-space:nowrap;transition:color .15s}
+.row-more:hover,.row-more:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .row-wrap{position:relative}
 .row-track{display:flex;gap:10px;overflow-x:auto;padding:6px 4vw 20px;scroll-behavior:smooth;scrollbar-width:none}
 .row-track::-webkit-scrollbar{display:none}
@@ -186,6 +192,26 @@ button{font-family:inherit}
 .ep-rating{font-size:.68rem;color:#f5c518;flex:none}
 .modal-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
 
+/* ---------- preferencias de idioma y subtítulos ---------- */
+.prefs-bar{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;background:#202020;border:1px solid #2f2f2f;border-radius:6px;padding:8px 12px;margin:0 0 12px;font-size:.8rem;color:#bdbdbd}
+.prefs-bar b{color:#fff;font-weight:700}
+.prefs-bar .btn{margin-left:auto}
+.prefs-bar .pref-ico{margin-right:5px;opacity:.85}
+.subnote{font-size:.77rem;color:#a9a9a9;line-height:1.45;margin:-4px 0 14px;padding:0 2px}
+.settings-modal{z-index:130;align-items:center;padding:20px 14px}
+.settings-card{position:relative;z-index:1;width:min(540px,100%);background:var(--panel);border:1px solid #2c2c2c;border-radius:12px;padding:26px 26px 22px;box-shadow:0 26px 90px rgba(0,0,0,.9);margin:auto;animation:pop .18s ease}
+.settings-card h2{margin:0 36px 6px 0;font-size:1.45rem;letter-spacing:-.02em}
+.settings-intro{margin:0 0 16px;color:#a9a9a9;font-size:.86rem;line-height:1.5}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.set-row label{font-weight:700;font-size:.92rem;min-width:0}
+.set-row label small{display:block;font-weight:400;color:#8f8f8f;font-size:.76rem;margin-top:3px}
+.set-select{flex:none;background:#0f0f0f;color:#fff;border:1px solid #454545;border-radius:6px;padding:9px 10px;font-size:.88rem;font-family:inherit;min-width:178px;cursor:pointer;outline:none}
+.set-select:focus{border-color:#9a9a9a}
+.settings-note{color:#9a9a9a;font-size:.78rem;line-height:1.6;margin:14px 0 0}
+.settings-note strong{color:#d2d2d2}
+.settings-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}
+.settings-close{top:14px;right:14px}
+
 /* ---------- footer ---------- */
 footer{padding:40px 4vw 60px;color:#8a8a8a;font-size:.8rem;border-top:1px solid #1c1c1c;line-height:1.7}
 footer p{margin:0 0 8px;max-width:88ch}
@@ -193,14 +219,18 @@ footer a{color:#c9c9c9}
 footer strong{color:#d8d8d8}
 
 /* ---------- responsive ---------- */
-@media (max-width:1000px){
+@media (max-width:1180px){
   .menu-btn{display:block}
   .nav{position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;background:#121212;border-bottom:1px solid #262626;padding:6px 0;display:none;z-index:70}
   .nav.open{display:flex}
   .nav a{padding:12px 4vw;font-size:.95rem}
-  .search input{width:170px}
-  .search input:focus{width:210px}
-  .icon-btn{display:none}
+  .nav a.active{text-decoration:none;border-left:3px solid var(--red);padding-left:calc(4vw - 3px)}
+  .search input{width:190px}
+  .search input:focus{width:240px}
+  .random-btn{display:none}
+  .gear-btn{padding:8px 10px}
+  .gear-btn .gear-text{display:none}
+  .topbar-inner{gap:14px}
   .hero{min-height:74vh;padding:110px 4vw 9vh}
   .hero p{-webkit-line-clamp:3}
   .modal{padding:0}
@@ -210,12 +240,16 @@ footer strong{color:#d8d8d8}
   .ep-list{max-height:none;grid-template-columns:1fr}
 }
 @media (max-width:560px){
-  .topbar{height:60px;padding:0 16px}
+  .topbar{height:60px;padding:0 14px}
+  .topbar-inner{gap:10px}
   .logo{font-size:1.35rem}
-  .search input{width:130px;padding-left:30px}
-  .search input:focus{width:160px}
+  .search{flex:1 1 auto;min-width:0;margin-left:auto}
+  .search input{width:100%;min-width:0;max-width:none;padding-left:30px}
+  .search input:focus{width:100%}
   .nav{top:60px}
-  .row h2{padding:0 16px;font-size:1.12rem}
+  .row-head{padding:0 16px}
+  .row h2{font-size:1.12rem}
+  .row-more{font-size:.75rem}
   .row-track{padding-left:16px;padding-right:16px}
   .row.top10 .row-track{padding-left:calc(16px + 22px)}
   .hero{padding:96px 16px 8vh}
@@ -224,6 +258,11 @@ footer strong{color:#d8d8d8}
   .page{padding:84px 16px 60px}
   .page-head h2{font-size:1.35rem}
   .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+  .prefs-bar{gap:6px 12px}
+  .prefs-bar .btn{margin-left:auto}
+  .settings-card{padding:22px 18px 18px;border-radius:10px}
+  .set-row{flex-direction:column;align-items:stretch;gap:8px}
+  .set-select{width:100%}
   footer{padding:32px 16px 50px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -241,6 +280,7 @@ footer strong{color:#d8d8d8}
       <a data-nav="home">Inicio</a>
       <a data-nav="movie">Películas</a>
       <a data-nav="series">Series</a>
+      <a data-nav="anime">Anime</a>
       <a data-nav="archive">Clásicos</a>
       <a data-nav="list">Mi lista</a>
     </nav>
@@ -248,7 +288,8 @@ footer strong{color:#d8d8d8}
       <span class="search-icon" aria-hidden="true">⌕</span>
       <input id="search-input" type="search" placeholder="Buscar películas o series…" autocomplete="off" aria-label="Buscar películas o series">
     </form>
-    <button class="icon-btn" id="random-btn" type="button">Sorpréndeme</button>
+    <button class="icon-btn gear-btn" id="settings-btn" type="button" aria-label="Ajustes de idioma y subtítulos" title="Idioma y subtítulos"><span class="gear-ico" aria-hidden="true">⚙</span><span class="gear-text">Ajustes</span></button>
+    <button class="icon-btn random-btn" id="random-btn" type="button">Sorpréndeme</button>
   </div>
 </header>
 
@@ -265,10 +306,11 @@ footer strong{color:#d8d8d8}
 
 <section id="view-search" class="page hidden" aria-live="polite"></section>
 <section id="view-explore" class="page hidden"></section>
+<section id="view-anime" class="page hidden" aria-live="polite"></section>
 <section id="view-list" class="page hidden"></section>
 
 <footer>
-  <p><strong>CINEBOX</strong> no aloja ni transmite contenido propio. Las fichas, portadas y sinopsis provienen de catálogos públicos de metadatos (Cinemeta / IMDb / TMDB). La reproducción de películas y series se realiza desde servidores de terceros; los clásicos se reproducen desde <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>, biblioteca pública sin fines de lucro.</p>
+  <p><strong>CINEBOX</strong> no aloja ni transmite contenido propio. Las fichas, portadas y sinopsis provienen de catálogos públicos de metadatos (Cinemeta / IMDb / TMDB). La reproducción de películas y series se realiza desde servidores de terceros; los clásicos se reproducen desde <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>, biblioteca pública sin fines de lucro. El idioma de audio y los subtítulos se abren en español por preferencia; la disponibilidad real de cada pista depende del servidor o de la copia.</p>
   <p>HTML, CSS y JavaScript. Sin cuentas, sin backend, sin registro.</p>
 </footer>
 
@@ -290,12 +332,40 @@ footer strong{color:#d8d8d8}
           <button id="m-list" class="btn ghost small" type="button">+ Mi lista</button>
         </div>
       </div>
+      <div class="prefs-bar" id="m-prefs">
+        <span><span class="pref-ico" aria-hidden="true">🔊</span>Audio: <b id="m-audio-label">Español</b></span>
+        <span><span class="pref-ico" aria-hidden="true">💬</span>Subtítulos: <b id="m-sub-label">Español</b></span>
+        <button class="btn ghost small" id="m-settings" type="button">Cambiar</button>
+      </div>
+      <div class="subnote hidden" id="m-subnote"></div>
       <div class="servers" id="m-servers"></div>
       <div class="server-note" id="m-server-note"></div>
       <p class="desc" id="m-desc"></p>
       <div class="tags" id="m-tags"></div>
       <div class="episodes hidden" id="m-episodes"></div>
       <div class="modal-links" id="m-links"></div>
+    </div>
+  </div>
+</div>
+
+<div id="settings-modal" class="modal settings-modal hidden" aria-hidden="true">
+  <div class="modal-backdrop" data-close-settings></div>
+  <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="set-title">
+    <button class="modal-close settings-close" type="button" data-close-settings aria-label="Cerrar ajustes">✕</button>
+    <h2 id="set-title">Idioma y subtítulos</h2>
+    <p class="settings-intro">Estas preferencias quedan guardadas en este navegador y se aplican cada vez que abrís una película o serie.</p>
+    <div class="set-row">
+      <label for="set-audio">Idioma de audio<small>Principal al abrir un título</small></label>
+      <select id="set-audio" class="set-select"></select>
+    </div>
+    <div class="set-row">
+      <label for="set-subs">Subtítulos<small>Se activan cuando el reproductor los ofrece</small></label>
+      <select id="set-subs" class="set-select"></select>
+    </div>
+    <p class="settings-note"><strong>Español por defecto.</strong> En los servidores externos se envía el idioma elegido; si ese servidor no tiene la pista, reproduce la que tenga disponible y siempre podés cambiarla desde los menús de audio y subtítulos (CC) del reproductor. En los clásicos de Internet Archive se activan los subtítulos disponibles según tu preferencia. El audio de esos clásicos es el original.</p>
+    <div class="settings-actions">
+      <button class="btn ghost small" id="set-reset" type="button">Restablecer (Español)</button>
+      <button class="btn primary small" id="set-done" type="button">Listo</button>
     </div>
   </div>
 </div>
@@ -316,20 +386,52 @@ footer strong{color:#d8d8d8}
     meta: 'https://archive.org/metadata/',
     img: 'https://archive.org/services/img/',
     download: 'https://archive.org/download/',
+    cors: 'https://archive.org/cors/',
     details: 'https://archive.org/details/'
   };
 
   const LIST_KEY = 'cinebox:list:v2';
   const LEGACY_LIST_KEY = 'cinebox:list';
+  const PREFS_KEY = 'cinebox:prefs:v1';
+
+  /* Preferencias de reproducción: español por defecto */
+  const AUDIO_LANGS = [
+    { id:'es', label:'Español', code:'es', aliases:['es','spa','spanish','español','espanol','es-ar','es-mx','es-419','castellano','latino'] },
+    { id:'en', label:'Inglés', code:'en', aliases:['en','eng','english','en-us','en-gb'] },
+    { id:'pt', label:'Portugués', code:'pt', aliases:['pt','por','portuguese','pt-br','pt-pt'] },
+    { id:'fr', label:'Francés', code:'fr', aliases:['fr','fra','fre','french'] },
+    { id:'it', label:'Italiano', code:'it', aliases:['it','ita','italian'] },
+    { id:'de', label:'Alemán', code:'de', aliases:['de','ger','deu','german'] },
+    { id:'ja', label:'Japonés', code:'ja', aliases:['ja','jpn','japanese'] },
+    { id:'original', label:'Idioma original', code:'', aliases:[] }
+  ];
+  const SUB_LANGS = [
+    { id:'es', label:'Español', code:'es', aliases:['es','spa','spanish','español','espanol','es-ar','es-mx','es-419','castellano','latino'] },
+    { id:'en', label:'Inglés', code:'en', aliases:['en','eng','english'] },
+    { id:'pt', label:'Portugués', code:'pt', aliases:['pt','por','portuguese','pt-br'] },
+    { id:'fr', label:'Francés', code:'fr', aliases:['fr','fra','fre','french'] },
+    { id:'off', label:'Sin subtítulos', code:'', aliases:[] }
+  ];
 
   const MOVIE_GENRES = ['Action','Adventure','Animation','Biography','Comedy','Crime','Documentary','Drama','Family','Fantasy','History','Horror','Mystery','Romance','Sci-Fi','Sport','Thriller','War','Western'];
   const SERIES_GENRES = MOVIE_GENRES.concat(['Reality-TV','Talk-Show','Game-Show']);
+  const ANIME_GENRES = ['Action','Adventure','Comedy','Drama','Fantasy','Sci-Fi','Romance','Horror','Mystery','Thriller','Crime','Sport','Music','History','Family'];
+  const ANIME_GENRE_ALIASES = {
+    'Action':['Action','Action & Adventure'],
+    'Adventure':['Adventure','Action & Adventure'],
+    'Comedy':['Comedy'],'Drama':['Drama'],
+    'Fantasy':['Fantasy','Sci-Fi & Fantasy'],
+    'Sci-Fi':['Sci-Fi','Sci-Fi & Fantasy','Science Fiction'],
+    'Romance':['Romance'],'Horror':['Horror'],'Mystery':['Mystery'],'Thriller':['Thriller'],
+    'Crime':['Crime'],'Sport':['Sport'],'Music':['Music'],'History':['History'],'Family':['Family']
+  };
   const GENRE_ES = {
-    'Action':'Acción','Adventure':'Aventura','Animation':'Animación','Biography':'Biografía','Comedy':'Comedia',
+    'Action':'Acción','Adventure':'Aventura','Animation':'Animación','Anime':'Anime','Biography':'Biografía','Comedy':'Comedia',
     'Crime':'Crimen','Documentary':'Documental','Drama':'Drama','Family':'Familia','Fantasy':'Fantasía',
     'History':'Historia','Horror':'Terror','Mystery':'Misterio','Romance':'Romance','Sci-Fi':'Ciencia ficción',
     'Sport':'Deporte','Thriller':'Suspenso','War':'Guerra','Western':'Western','Reality-TV':'Reality',
-    'Talk-Show':'Talk show','Game-Show':'Juegos'
+    'Talk-Show':'Talk show','Game-Show':'Juegos','Music':'Música','Short':'Cortometraje','Film-Noir':'Cine negro',
+    'Action & Adventure':'Acción y aventura','Sci-Fi & Fantasy':'Ciencia ficción y fantasía','Science Fiction':'Ciencia ficción'
   };
 
   /* Servidores de reproducción (se abren dentro del reproductor) */
@@ -343,7 +445,7 @@ footer strong{color:#d8d8d8}
 
   /* Filas de la portada */
   const ROWS = [
-    { id:'cine-trending', title:'Tendencias ahora', type:'movie', cat:'top', count:24 },
+    { id:'cine-trending', title:'Tendencias ahora', type:'movie', cat:'top', count:24, more:'movie' },
     { id:'cine-top10',    title:'Top 10 de hoy',    type:'movie', cat:'top', count:10, top10:true, reuse:'cine-trending' },
     { id:'cine-new',      title:'Estrenos y novedades', type:'movie', cat:'year', count:24 },
     { id:'cine-rated',    title:'Películas mejor valoradas', type:'movie', cat:'imdbRating', count:24 },
@@ -355,13 +457,35 @@ footer strong{color:#d8d8d8}
     { id:'cine-anim',     title:'Animación',         type:'movie', cat:'top', genre:'Animation', count:24 },
     { id:'cine-thriller', title:'Suspenso',          type:'movie', cat:'top', genre:'Thriller', count:24 },
     { id:'cine-romance',  title:'Romance',           type:'movie', cat:'top', genre:'Romance', count:24 },
+    { id:'cine-adventure',title:'Aventura',          type:'movie', cat:'top', genre:'Adventure', count:24 },
+    { id:'cine-crime',    title:'Crimen',            type:'movie', cat:'top', genre:'Crime', count:24 },
+    { id:'cine-mystery',  title:'Misterio',          type:'movie', cat:'top', genre:'Mystery', count:24 },
+    { id:'cine-fantasy',  title:'Fantasía',          type:'movie', cat:'top', genre:'Fantasy', count:24 },
+    { id:'cine-war',      title:'Películas de guerra', type:'movie', cat:'top', genre:'War', count:24 },
+    { id:'cine-western',  title:'Western',           type:'movie', cat:'top', genre:'Western', count:24 },
+    { id:'cine-hidden',   title:'Joyas ocultas: películas para descubrir', type:'movie', cat:'top', skip:150, count:24 },
+    { id:'cine-hidden-rated', title:'Aclamadas que quizás no viste', type:'movie', cat:'imdbRating', skip:100, count:24 },
     { id:'mylist',        title:'Mi lista', local:true },
-    { id:'series-trending', title:'Series populares', type:'series', cat:'top', count:24 },
+    { id:'series-trending', title:'Series populares', type:'series', cat:'top', count:24, more:'series' },
     { id:'series-new',      title:'Series nuevas',    type:'series', cat:'year', count:24 },
     { id:'series-rated',    title:'Series aclamadas', type:'series', cat:'imdbRating', count:24 },
     { id:'series-drama',    title:'Series dramáticas', type:'series', cat:'top', genre:'Drama', count:24 },
     { id:'series-comedy',   title:'Series de comedia', type:'series', cat:'top', genre:'Comedy', count:24 },
     { id:'series-crime',    title:'Crimen y misterio', type:'series', cat:'top', genre:'Crime', count:24 },
+    { id:'series-scifi',    title:'Series de ciencia ficción', type:'series', cat:'top', genre:'Sci-Fi', count:50 },
+    { id:'series-action',   title:'Series de acción', type:'series', cat:'top', genre:'Action', count:24 },
+    { id:'series-animation',title:'Series animadas',  type:'series', cat:'top', genre:'Animation', count:24 },
+    { id:'series-mystery',  title:'Series de misterio', type:'series', cat:'top', genre:'Mystery', count:24 },
+    { id:'series-thriller', title:'Series de suspenso', type:'series', cat:'top', genre:'Thriller', count:24 },
+    { id:'series-horror',   title:'Series de terror', type:'series', cat:'top', genre:'Horror', count:24 },
+    { id:'series-fantasy',  title:'Series de fantasía', type:'series', cat:'top', genre:'Fantasy', count:24 },
+    { id:'series-romance',  title:'Series románticas', type:'series', cat:'top', genre:'Romance', count:24 },
+    { id:'series-hidden',   title:'Series para descubrir', type:'series', cat:'top', skip:150, count:24 },
+    { id:'series-hidden-rated', title:'Series aclamadas poco conocidas', type:'series', cat:'imdbRating', skip:100, count:24 },
+    { id:'anime-pop',       title:'Anime popular', type:'series', cat:'top', genre:'Anime', count:24, more:'anime' },
+    { id:'anime-movies',    title:'Películas de anime', type:'movie', cat:'top', genre:'Anime', count:24, more:'anime' },
+    { id:'anime-rated',     title:'Anime mejor valorado', type:'series', cat:'imdbRating', genre:'Anime', count:24 },
+    { id:'anime-movies-rated', title:'Películas de anime aclamadas', type:'movie', cat:'imdbRating', genre:'Anime', count:24 },
     { id:'archive-top',     title:'Clásicos gratis para siempre', source:'archive', q:'collection:feature_films AND mediatype:movies AND avg_rating:[3.5 TO 5]', sort:'downloads desc', count:24 },
     { id:'archive-scifi',   title:'Ciencia ficción clásica', source:'archive', q:'mediatype:movies AND subject:"science fiction"', sort:'downloads desc', count:24 },
     { id:'archive-horror',  title:'Terror clásico', source:'archive', q:'collection:feature_films AND subject:horror', sort:'downloads desc', count:24 },
@@ -564,12 +688,36 @@ footer strong{color:#d8d8d8}
     } catch (err) { /* la lista vive en memoria */ }
   }
 
+  function loadPrefs() {
+    const prefs = { audio: 'es', subs: 'es' };
+    try {
+      const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (AUDIO_LANGS.some((lang) => lang.id === raw.audio)) prefs.audio = raw.audio;
+        if (SUB_LANGS.some((lang) => lang.id === raw.subs)) prefs.subs = raw.subs;
+      }
+    } catch (err) { /* storage bloqueado: español por defecto */ }
+    return prefs;
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(state.prefs));
+    } catch (err) { /* las preferencias viven en memoria */ }
+  }
+
   const state = {
     list: loadList(),
+    prefs: loadPrefs(),
     view: 'home',
     rowData: new Map(),
     heroItems: [],
     explore: { type:'movie', cat:'top', genre:'', page:0, loading:false, done:false },
+    anime: {
+      kind: 'all', cat: 'top', genre: '',
+      streams: { series: { page:0, done:false, stall:0 }, movie: { page:0, done:false, stall:0 } },
+      seen: new Set(), rawSeen: new Set(), count: 0, loading: false, done: false, token: 0
+    },
     search: null
   };
 
@@ -706,7 +854,10 @@ footer strong{color:#d8d8d8}
     section.className = 'row' + (def.top10 ? ' top10' : '');
     section.id = 'row-' + def.id;
     section.innerHTML =
-      '<h2>' + esc(def.title) + '</h2>' +
+      '<div class="row-head">' +
+        '<h2>' + esc(def.title) + '</h2>' +
+        (def.more ? '<button class="row-more" type="button" data-more="' + esc(def.more) + '">Ver todo ›</button>' : '') +
+      '</div>' +
       '<div class="row-wrap">' +
         '<button class="row-arrow left" type="button" aria-label="Desplazar a la izquierda">‹</button>' +
         '<div class="row-track" role="list"></div>' +
@@ -718,9 +869,16 @@ footer strong{color:#d8d8d8}
     } else {
       track.innerHTML = skeletonCards(def.top10 ? 10 : 8);
     }
+    const more = $('.row-more', section);
+    if (more) more.addEventListener('click', () => openRowMore(more.dataset.more));
     $('.row-arrow.left', section).addEventListener('click', () => track.scrollBy({ left: -track.clientWidth * 0.85, behavior:'smooth' }));
     $('.row-arrow.right', section).addEventListener('click', () => track.scrollBy({ left: track.clientWidth * 0.85, behavior:'smooth' }));
     return section;
+  }
+
+  function openRowMore(target) {
+    if (target === 'anime') openAnime();
+    else if (target === 'movie' || target === 'series') openExplore(target, 'top');
   }
 
   function renderListRow(track) {
@@ -746,7 +904,7 @@ footer strong{color:#d8d8d8}
       const result = await archiveSearch(def.q, { rows: def.count || 24, sort: def.sort });
       items = result.items;
     } else {
-      items = await cineCatalog(def.type, def.cat, { genre: def.genre });
+      items = await cineCatalog(def.type, def.cat, { genre: def.genre, skip: def.skip || 0 });
       if (def.count) items = items.slice(0, def.count);
     }
     state.rowData.set(def.id, items);
@@ -800,14 +958,27 @@ footer strong{color:#d8d8d8}
   /* =========================================================
      Vistas
      ========================================================= */
+  function updateNavActive() {
+    $$('.nav a').forEach((link) => {
+      const target = link.dataset.nav;
+      let active = false;
+      if (target === 'home') active = state.view === 'home';
+      else if (target === 'movie' || target === 'series') active = state.view === 'explore' && state.explore.type === target;
+      else if (target === 'anime') active = state.view === 'anime';
+      else if (target === 'list') active = state.view === 'list';
+      link.classList.toggle('active', active);
+    });
+  }
+
   function setView(view) {
     state.view = view;
     if (view !== 'home') history.replaceState(null, '', location.pathname + location.search);
     $('#view-home').classList.toggle('hidden', view !== 'home');
     $('#view-search').classList.toggle('hidden', view !== 'search');
     $('#view-explore').classList.toggle('hidden', view !== 'explore');
+    $('#view-anime').classList.toggle('hidden', view !== 'anime');
     $('#view-list').classList.toggle('hidden', view !== 'list');
-    $$('.nav a').forEach((link) => link.classList.toggle('active', link.dataset.nav === view));
+    updateNavActive();
     if (view === 'home') window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -827,8 +998,8 @@ footer strong{color:#d8d8d8}
     const sorts = [ ['top','Tendencias'], ['year','Estrenos'], ['imdbRating','Mejor valoradas'] ];
     view.innerHTML =
       '<div class="page-head">' +
-        '<h2>Explorar catálogo</h2>' +
-        '<p class="count" id="ex-count">Elegí un filtro y desplazate: el catálogo se carga solo.</p>' +
+        '<h2>' + (ex.type === 'series' ? 'Series' : 'Películas') + '</h2>' +
+        '<p class="count" id="ex-count">Filtrá por tipo, orden y género, y seguí bajando: el catálogo se carga solo.</p>' +
       '</div>' +
       '<div class="filters">' +
         '<div class="chips" id="ex-types">' +
@@ -852,6 +1023,7 @@ footer strong{color:#d8d8d8}
       state.explore.type = chip.dataset.type;
       state.explore.genre = '';
       renderExploreView();
+      updateNavActive();
       resetExplore();
     }));
     $$('#ex-sorts .chip').forEach((chip) => chip.addEventListener('click', () => {
@@ -927,15 +1099,227 @@ footer strong{color:#d8d8d8}
   exploreObserver.observe(exploreSentinel);
 
   function openExplore(type, cat) {
-    setView('explore');
     state.explore.type = type || 'movie';
     state.explore.cat = cat || 'top';
     state.explore.genre = '';
+    setView('explore');
     renderExploreView();
-    const view = $('#view-explore');
-    view.append(exploreSentinel);
     window.scrollTo({ top: 0, behavior: 'auto' });
     resetExplore();
+  }
+
+  /* ---------- anime ---------- */
+  const ANIME_PAGE = 50;
+  const ANIME_BATCH = 24;
+  const animeSentinel = document.createElement('div');
+  animeSentinel.style.height = '1px';
+  const animeObserver = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting) && state.view === 'anime') loadAnimePage();
+  }, { rootMargin: '700px 0px' });
+  animeObserver.observe(animeSentinel);
+
+  function renderAnimeView() {
+    const an = state.anime;
+    const view = $('#view-anime');
+    const kinds = [['all','Todo'], ['series','Series'], ['movie','Películas']];
+    const sorts = [['top','Tendencias'], ['imdbRating','Mejor valoradas']];
+    view.innerHTML =
+      '<div class="page-head">' +
+        '<h2>Anime</h2>' +
+        '<p class="count" id="an-count">Series y películas de anime: elegí filtros y seguí bajando, el catálogo se carga solo.</p>' +
+      '</div>' +
+      '<div class="filters">' +
+        '<div class="chips" id="an-kinds">' +
+          kinds.map(([id, label]) => '<button class="chip' + (an.kind === id ? ' active' : '') + '" data-kind="' + id + '" type="button">' + label + '</button>').join('') +
+        '</div>' +
+        '<div class="chips" id="an-sorts">' +
+          sorts.map(([id, label]) => '<button class="chip' + (an.cat === id ? ' active' : '') + '" data-cat="' + id + '" type="button">' + label + '</button>').join('') +
+        '</div>' +
+        '<div class="chip-row" id="an-genres">' +
+          '<button class="chip' + (!an.genre ? ' active' : '') + '" data-genre="" type="button">Todos los géneros</button>' +
+          ANIME_GENRES.map((g) => '<button class="chip' + (an.genre === g ? ' active' : '') + '" data-genre="' + esc(g) + '" type="button">' + esc(GENRE_ES[g] || g) + '</button>').join('') +
+        '</div>' +
+      '</div>' +
+      '<div class="grid" id="an-grid">' + skeletonCards(18) + '</div>' +
+      '<div class="more-wrap"><button class="btn ghost hidden" id="an-more" type="button">Cargar más</button></div>' +
+      '<div class="load-note hidden" id="an-note"></div>';
+
+    $$('#an-kinds .chip').forEach((chip) => chip.addEventListener('click', () => {
+      if (state.anime.kind === chip.dataset.kind) return;
+      state.anime.kind = chip.dataset.kind;
+      $$('#an-kinds .chip').forEach((c) => c.classList.toggle('active', c === chip));
+      resetAnime();
+    }));
+    $$('#an-sorts .chip').forEach((chip) => chip.addEventListener('click', () => {
+      if (state.anime.cat === chip.dataset.cat) return;
+      state.anime.cat = chip.dataset.cat;
+      $$('#an-sorts .chip').forEach((c) => c.classList.toggle('active', c === chip));
+      resetAnime();
+    }));
+    $$('#an-genres .chip').forEach((chip) => chip.addEventListener('click', () => {
+      if (state.anime.genre === chip.dataset.genre) return;
+      state.anime.genre = chip.dataset.genre;
+      $$('#an-genres .chip').forEach((c) => c.classList.toggle('active', c === chip));
+      resetAnime();
+    }));
+    const more = $('#an-more');
+    if (more) more.addEventListener('click', () => loadAnimePage());
+    view.append(animeSentinel);
+  }
+
+  function openAnime() {
+    setView('anime');
+    renderAnimeView();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    resetAnime();
+  }
+
+  function resetAnime() {
+    const an = state.anime;
+    an.token += 1;
+    an.streams = { series: { page:0, done:false, stall:0 }, movie: { page:0, done:false, stall:0 } };
+    an.seen = new Set();
+    an.rawSeen = new Set();
+    an.count = 0;
+    an.done = false;
+    an.loading = false;
+    const grid = $('#an-grid');
+    if (grid) grid.innerHTML = skeletonCards(18);
+    const more = $('#an-more');
+    if (more) { more.classList.add('hidden'); more.disabled = false; more.textContent = 'Cargar más'; }
+    const note = $('#an-note');
+    if (note) note.classList.add('hidden');
+    const count = $('#an-count');
+    if (count) count.textContent = 'Cargando catálogo de anime…';
+    loadAnimePage();
+  }
+
+  function animeMatches(item) {
+    const genre = state.anime.genre;
+    if (!genre) return true;
+    const aliases = ANIME_GENRE_ALIASES[genre] || [genre];
+    return (item.genres || []).some((g) => aliases.includes(g));
+  }
+
+  function animeCountText() {
+    const an = state.anime;
+    const bits = [an.count + (an.count === 1 ? ' título' : ' títulos')];
+    bits.push(an.kind === 'series' ? 'Series' : an.kind === 'movie' ? 'Películas' : 'Series y películas');
+    if (an.genre) bits.push(GENRE_ES[an.genre] || an.genre);
+    bits.push(an.done ? 'catálogo completo' : 'seguí bajando para ver más');
+    return bits.join(' · ');
+  }
+
+  async function loadAnimePage() {
+    const an = state.anime;
+    if (an.loading || an.done) return;
+    an.loading = true;
+    const token = an.token;
+    const grid = $('#an-grid');
+    const more = $('#an-more');
+    const note = $('#an-note');
+    if (more) { more.disabled = true; more.textContent = 'Cargando…'; }
+    let added = 0;
+    const startedAt = Date.now();
+    try {
+      let guard = 0;
+      while (added < ANIME_BATCH && guard < 8 && Date.now() - startedAt < 4000) {
+        guard += 1;
+        const activeTypes = ['series','movie'].filter((type) => an.kind === 'all' || an.kind === type);
+        const pending = activeTypes.filter((type) => !an.streams[type].done);
+        if (!pending.length) break;
+        const jobs = pending.map(async (type) => {
+          const stream = an.streams[type];
+          const list = await cineCatalog(type, an.cat, { genre: 'Anime', skip: stream.page * ANIME_PAGE });
+          return { type, list };
+        });
+        const results = await Promise.allSettled(jobs);
+        if (token !== an.token) return;
+        const lists = { series: [], movie: [] };
+        let fulfilled = 0;
+        let lastError = null;
+        for (const result of results) {
+          if (result.status === 'fulfilled') {
+            fulfilled += 1;
+            const { type, list } = result.value;
+            const stream = an.streams[type];
+            let newRaw = 0;
+            for (const item of list) {
+              if (!an.rawSeen.has(item.key)) { an.rawSeen.add(item.key); newRaw += 1; }
+            }
+            stream.page += 1;
+            stream.stall = newRaw === 0 ? (stream.stall || 0) + 1 : 0;
+            if (!list.length || stream.stall >= 2 || stream.page >= 40) stream.done = true;
+            lists[type] = list;
+          } else {
+            lastError = result.reason;
+          }
+        }
+        if (!fulfilled) throw lastError || new Error('Error de red');
+        const maxLen = Math.max(lists.series.length, lists.movie.length);
+        const fresh = [];
+        for (let i = 0; i < maxLen; i += 1) {
+          for (const type of ['series','movie']) {
+            const item = lists[type][i];
+            if (!item || an.seen.has(item.key) || !animeMatches(item)) continue;
+            an.seen.add(item.key);
+            fresh.push(item);
+          }
+        }
+        if (grid && an.count === 0) grid.replaceChildren();
+        if (fresh.length) {
+          added += fresh.length;
+          an.count += fresh.length;
+          if (grid) {
+            const fragment = document.createDocumentFragment();
+            for (const item of fresh) fragment.append(card(item));
+            grid.append(fragment);
+          }
+          const liveCount = $('#an-count');
+          if (liveCount) liveCount.textContent = animeCountText();
+        }
+        const allDone = activeTypes.every((type) => an.streams[type].done);
+        if (allDone) break;
+        if (added >= ANIME_BATCH) break;
+      }
+      const activeTypes = ['series','movie'].filter((type) => an.kind === 'all' || an.kind === type);
+      an.done = activeTypes.every((type) => an.streams[type].done);
+      if (grid && an.count === 0) grid.replaceChildren();
+      const count = $('#an-count');
+      if (count) count.textContent = animeCountText();
+      if (note) {
+        if (an.done) {
+          note.classList.remove('hidden');
+          const endMsg = an.genre ? 'No hay más resultados con este filtro.' : 'No hay más títulos de anime para cargar.';
+          note.textContent = an.count === 0
+            ? 'No hay títulos de anime con ese filtro en el catálogo.'
+            : (added === 0 ? endMsg + ' Probá con otro género o volvé a “Todos los géneros”.' : endMsg);
+        } else if (added === 0) {
+          note.classList.remove('hidden');
+          note.textContent = 'No aparecieron más títulos con ese filtro en estas páginas. Tocá “Cargar más” para seguir buscando.';
+        } else {
+          note.classList.add('hidden');
+        }
+      }
+    } catch (error) {
+      if (token !== an.token) return;
+      if (an.count === 0) {
+        if (grid) grid.replaceChildren(errBox('No se pudo cargar el catálogo de anime.', () => resetAnime()));
+        if (note) note.classList.add('hidden');
+      } else if (note) {
+        note.classList.remove('hidden');
+        note.textContent = 'No se pudieron cargar más títulos. Tocá “Cargar más” para reintentar.';
+      }
+    } finally {
+      if (token === an.token) {
+        an.loading = false;
+        if (more) {
+          more.disabled = false;
+          more.textContent = 'Cargar más';
+          more.classList.toggle('hidden', an.done);
+        }
+      }
+    }
   }
 
   /* ---------- mi lista ---------- */
@@ -1104,6 +1488,87 @@ footer strong{color:#d8d8d8}
 
   const archiveCache = new Map();
   let current = null;
+  let blobUrls = [];
+
+  /* ---------- preferencias: audio y subtítulos ---------- */
+  function langById(list, id) {
+    return list.find((lang) => lang.id === id) || list[0];
+  }
+  function audioPref() { return langById(AUDIO_LANGS, state.prefs.audio); }
+  function subPref() { return langById(SUB_LANGS, state.prefs.subs); }
+
+  function updatePrefsLabels() {
+    const audio = audioPref();
+    const subs = subPref();
+    const audioLabel = $('#m-audio-label');
+    if (audioLabel) audioLabel.textContent = audio.label;
+    const subLabel = $('#m-sub-label');
+    if (subLabel) subLabel.textContent = subs.label;
+    const setAudio = $('#set-audio');
+    if (setAudio && setAudio.value !== audio.id) setAudio.value = audio.id;
+    const setSubs = $('#set-subs');
+    if (setSubs && setSubs.value !== subs.id) setSubs.value = subs.id;
+  }
+
+  function applyPrefs() {
+    savePrefs();
+    updatePrefsLabels();
+    if (!current) return;
+    if (current.item.provider === 'cine') mountEmbed();
+    else if (current.item.provider === 'archive') applyArchiveTrack();
+  }
+
+  function buildPrefsUI() {
+    const setAudio = $('#set-audio');
+    const setSubs = $('#set-subs');
+    if (setAudio) {
+      setAudio.innerHTML = AUDIO_LANGS.map((lang) => '<option value="' + esc(lang.id) + '">' + esc(lang.label) + '</option>').join('');
+      setAudio.addEventListener('change', () => {
+        state.prefs.audio = langById(AUDIO_LANGS, setAudio.value).id;
+        applyPrefs();
+      });
+    }
+    if (setSubs) {
+      setSubs.innerHTML = SUB_LANGS.map((lang) => '<option value="' + esc(lang.id) + '">' + esc(lang.label) + '</option>').join('');
+      setSubs.addEventListener('change', () => {
+        state.prefs.subs = langById(SUB_LANGS, setSubs.value).id;
+        applyPrefs();
+      });
+    }
+    updatePrefsLabels();
+    const done = $('#set-done');
+    if (done) done.addEventListener('click', closeSettings);
+    const settingsBtn = $('#settings-btn');
+    if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
+    const modalSettings = $('#m-settings');
+    if (modalSettings) modalSettings.addEventListener('click', openSettings);
+    const reset = $('#set-reset');
+    if (reset) reset.addEventListener('click', () => {
+      state.prefs.audio = 'es';
+      state.prefs.subs = 'es';
+      applyPrefs();
+    });
+    $$('[data-close-settings]').forEach((node) => node.addEventListener('click', closeSettings));
+  }
+
+  function openSettings() {
+    const settings = $('#settings-modal');
+    if (!settings) return;
+    updatePrefsLabels();
+    settings.classList.remove('hidden');
+    settings.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+    const closeBtn = $('.settings-close', settings);
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeSettings() {
+    const settings = $('#settings-modal');
+    if (!settings || settings.classList.contains('hidden')) return;
+    settings.classList.add('hidden');
+    settings.setAttribute('aria-hidden', 'true');
+    if (modal.classList.contains('hidden')) document.body.classList.remove('locked');
+  }
 
   function fileUrl(id, name) {
     return ARCHIVE.download + encodeURIComponent(id) + '/' + name.split('/').map(encodeURIComponent).join('/');
@@ -1148,15 +1613,139 @@ footer strong{color:#d8d8d8}
   async function resolveArchive(item) {
     if (archiveCache.has(item.id)) return archiveCache.get(item.id);
     const data = await fetchJSON(ARCHIVE.meta + encodeURIComponent(item.id));
-    const sources = pickSources(data.files || [], item.id);
-    archiveCache.set(item.id, sources);
-    return sources;
+    const files = data.files || [];
+    const sources = pickSources(files, item.id);
+    const subFiles = files
+      .filter((file) => /\.(srt|vtt)$/i.test(file.name || '') || /subrip|webvtt/i.test(String(file.format || '')))
+      .slice(0, 6);
+    const entry = { sources, subFiles };
+    archiveCache.set(item.id, entry);
+    return entry;
+  }
+
+  function langTokens(text) {
+    return String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  }
+
+  function detectSubLang(file) {
+    const meta = langTokens([file.language, file.lang].filter(Boolean).join(' '));
+    const base = String(file.name || '').replace(/\.[^./\\]+$/, '');
+    const nameTokens = langTokens(base);
+    const lastToken = nameTokens[nameTokens.length - 1] || '';
+    for (const lang of SUB_LANGS) {
+      if (lang.id === 'off') continue;
+      for (const alias of lang.aliases) {
+        const parts = langTokens(alias);
+        if (!parts.length) continue;
+        if (parts.every((part) => meta.includes(part))) return lang.id;
+        if (parts.length > 1) {
+          if (parts.every((part) => nameTokens.includes(part))) return lang.id;
+        } else if (parts[0] === lastToken || (parts[0].length >= 4 && nameTokens.includes(parts[0]))) {
+          return lang.id;
+        }
+      }
+    }
+    return '';
+  }
+
+  function srtToVtt(text) {
+    const raw = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
+    if (/^WEBVTT/.test(raw)) return raw + '\n';
+    const padMs = (ms) => (ms + '000').slice(0, 3);
+    const body = raw
+      .replace(/\b(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\b|\b(\d{1,2}):(\d{2})[,.](\d{1,3})\b/g, (m, h, mn, s, ms, mn2, s2, ms2) => {
+        if (h !== undefined) return h.padStart(2, '0') + ':' + mn + ':' + s + '.' + padMs(ms);
+        return '00:' + mn2.padStart(2, '0') + ':' + s2 + '.' + padMs(ms2);
+      })
+      .replace(/^[ \t]*\d+[ \t]*\n(?=\d{2}:\d{2}:\d{2}\.\d{3}[ \t]*-->)/gm, '');
+    return 'WEBVTT\n\n' + body + '\n';
+  }
+
+  async function attachArchiveSubtitles(video, item, subFiles) {
+    const subnote = $('#m-subnote');
+    const setSubnote = (text) => {
+      if (!subnote) return;
+      if (text) { subnote.textContent = text; subnote.classList.remove('hidden'); }
+      else { subnote.classList.add('hidden'); subnote.textContent = ''; }
+    };
+    if (!subFiles || !subFiles.length) {
+      setSubnote('Subtítulos: este clásico no tiene pistas de subtítulos disponibles.');
+      return;
+    }
+    const entries = await Promise.all(subFiles.map(async (file) => {
+      try {
+        const subUrl = ARCHIVE.cors + encodeURIComponent(item.id) + '/' + file.name.split('/').map(encodeURIComponent).join('/');
+        const response = await fetch(subUrl);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const vtt = srtToVtt(await response.text());
+        if (!/-->/.test(vtt)) throw new Error('Sin texto');
+        const langId = detectSubLang(file);
+        return { file, vtt, langId, label: langId ? langById(SUB_LANGS, langId).label : 'Subtítulos' };
+      } catch (err) {
+        return null;
+      }
+    }));
+    if (!current || current.item.key !== item.key || !video.isConnected) return;
+    const valid = entries.filter(Boolean);
+    if (!valid.length) {
+      setSubnote('Subtítulos: no se pudieron cargar las pistas disponibles de este clásico.');
+      return;
+    }
+    const tracks = valid.map((entry) => {
+      const blob = new Blob([entry.vtt], { type: 'text/vtt;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      blobUrls.push(url);
+      const el = document.createElement('track');
+      el.kind = 'subtitles';
+      el.label = entry.label;
+      el.srclang = entry.langId || 'und';
+      el.src = url;
+      video.append(el);
+      return el;
+    });
+    current.archiveSub = { video, tracks, entries: valid };
+    applyArchiveTrack();
+  }
+
+  function applyArchiveTrack() {
+    if (!current || !current.archiveSub) return;
+    const { video, tracks, entries } = current.archiveSub;
+    const pref = subPref();
+    let chosen = -1;
+    if (pref.id !== 'off') {
+      chosen = entries.findIndex((entry) => entry.langId === pref.id);
+      if (chosen < 0) chosen = 0;
+    }
+    for (let i = 0; i < video.textTracks.length; i += 1) {
+      try { video.textTracks[i].mode = i === chosen ? 'showing' : 'disabled'; } catch (err) { /* pista aún cargando */ }
+    }
+    tracks.forEach((track, i) => { track.default = i === chosen; });
+    const subnote = $('#m-subnote');
+    if (!subnote) return;
+    const labels = entries.map((entry) => entry.label.toLowerCase());
+    if (pref.id === 'off') {
+      subnote.textContent = 'Subtítulos desactivados en tus ajustes. Pistas disponibles en este clásico: ' + labels.join(', ') + '.';
+    } else if (chosen < 0) {
+      subnote.textContent = 'Subtítulos: este clásico no tiene pistas disponibles.';
+    } else {
+      const entry = entries[chosen];
+      if (!entry.langId) {
+        subnote.textContent = 'Subtítulos activados. El archivo no indica el idioma de la pista; podés cambiarla o desactivarla en el menú CC del reproductor.';
+      } else if (entry.langId !== pref.id) {
+        subnote.textContent = 'Subtítulos en ' + entry.label.toLowerCase() + ' activados (este clásico no tiene pista en ' + pref.label.toLowerCase() + '). Podés cambiarlos en el menú CC del reproductor.';
+      } else {
+        subnote.textContent = 'Subtítulos en ' + entry.label.toLowerCase() + ' activados. Podés cambiarlos o desactivarlos en el menú CC del reproductor.';
+      }
+    }
+    subnote.classList.remove('hidden');
   }
 
   function clearPlayer() {
     const video = $('video', shell);
     if (video) { try { video.pause(); } catch (err) {} }
     $$('iframe, video, .player-fallback', shell).forEach((node) => node.remove());
+    blobUrls.forEach((url) => { try { URL.revokeObjectURL(url); } catch (err) { /* nada */ } });
+    blobUrls = [];
     note.classList.remove('hidden');
     note.innerHTML = '<div class="spinner"></div><span>Preparando el reproductor…</span>';
     partBadge.classList.add('hidden');
@@ -1219,6 +1808,7 @@ footer strong{color:#d8d8d8}
       season: null,
       episode: null,
       sources: null,
+      archiveSub: null,
       idx: 0,
       play: Boolean(opts.play)
     };
@@ -1229,6 +1819,9 @@ footer strong{color:#d8d8d8}
     }
 
     renderModalInfo(item);
+    updatePrefsLabels();
+    const subnoteEl = $('#m-subnote');
+    if (subnoteEl) { subnoteEl.classList.add('hidden'); subnoteEl.textContent = ''; }
 
     const links = $('#m-links');
     links.innerHTML = '';
@@ -1353,12 +1946,26 @@ footer strong{color:#d8d8d8}
       renderServers();
       mountEmbed();
     }));
-    noteEl.textContent = 'Si un servidor no carga, probá con otro. Algunos abren publicidad en una pestaña aparte.';
+    noteEl.textContent = 'Elegí servidor. El reproductor recibe tu idioma preferido (español por defecto) cuando el servidor lo admite; si no tiene esa pista, usa la disponible. Si un servidor no carga, probá con otro.';
+  }
+
+  function applyLangParams(url, providerId) {
+    const audio = audioPref();
+    const subs = subPref();
+    let parsed;
+    try { parsed = new URL(url); } catch (err) { return url; }
+    if (providerId === 'vidsrcsh' || providerId === 'vidsrcto') {
+      if (audio.code) parsed.searchParams.set('ds_lang', audio.code);
+    } else {
+      if (audio.code) parsed.searchParams.set('lang', audio.code);
+      if (subs.id !== 'off' && subs.code) parsed.searchParams.set('sub', subs.code);
+    }
+    return parsed.toString();
   }
 
   function embedUrl(item, provider, season, episode) {
-    if (item.type === 'series') return provider.tv(item.id, season || 1, episode || 1);
-    return provider.movie(item.id);
+    const base = item.type === 'series' ? provider.tv(item.id, season || 1, episode || 1) : provider.movie(item.id);
+    return applyLangParams(base, provider.id);
   }
 
   function mountEmbed() {
@@ -1454,7 +2061,7 @@ footer strong{color:#d8d8d8}
   async function mountArchive(item) {
     showNote('<div class="spinner"></div><span>Buscando la copia en Internet Archive…</span>');
     try {
-      const sources = await resolveArchive(item);
+      const { sources, subFiles } = await resolveArchive(item);
       if (!current || current.item.key !== item.key) return;
       if (!sources.length) {
         showNote('<span>Esta copia no tiene video reproducible en el navegador.</span><a class="btn ghost small" style="pointer-events:auto" href="' + esc(item.archiveUrl) + '" target="_blank" rel="noopener">Abrir ficha en Archive.org</a>');
@@ -1485,6 +2092,7 @@ footer strong{color:#d8d8d8}
       });
       shell.append(video);
       updatePartBadge();
+      attachArchiveSubtitles(video, item, subFiles);
       if (current.play) {
         const attempt = video.play();
         if (attempt && attempt.catch) attempt.catch(() => {});
@@ -1556,6 +2164,7 @@ footer strong{color:#d8d8d8}
       const target = link.dataset.nav;
       if (target === 'home') goHome();
       else if (target === 'list') openList();
+      else if (target === 'anime') openAnime();
       else if (target === 'movie' || target === 'series') openExplore(target, 'top');
       else if (target === 'archive') {
         goHome();
@@ -1595,8 +2204,14 @@ footer strong{color:#d8d8d8}
 
   function bindKeys() {
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-      if (event.key === '/' && document.activeElement !== $('#search-input')) {
+      const settings = $('#settings-modal');
+      const settingsOpen = settings && !settings.classList.contains('hidden');
+      if (event.key === 'Escape') {
+        if (settingsOpen) { closeSettings(); return; }
+        if (!modal.classList.contains('hidden')) closeModal();
+        return;
+      }
+      if (event.key === '/' && !settingsOpen && document.activeElement !== $('#search-input')) {
         const tag = (document.activeElement && document.activeElement.tagName) || '';
         if (!/INPUT|TEXTAREA|SELECT/.test(tag)) {
           event.preventDefault();
@@ -1610,6 +2225,7 @@ footer strong{color:#d8d8d8}
      Arranque
      ========================================================= */
   function init() {
+    buildPrefsUI();
     buildRows();
     loadHero();
     bindHeader();
