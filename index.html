@@ -406,6 +406,10 @@ footer strong{color:#d8d8d8}
     return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
+  function compareTitle(text) {
+    return normTitle(text).replace(/^(the|a|an|el|la|los|las|un|una)\s+/, '');
+  }
+
   const cache = new Map();
   async function fetchJSON(url, tries = 2) {
     if (cache.has(url)) return cache.get(url);
@@ -1000,7 +1004,7 @@ footer strong{color:#d8d8d8}
       }
     }
 
-    const target = normTitle(q);
+    const target = compareTitle(q);
     const ranked = Array.from(merged.values()).sort((a, b) => score(b, target) - score(a, target));
     state.search.items = ranked;
 
@@ -1022,7 +1026,7 @@ footer strong{color:#d8d8d8}
   }
 
   function score(item, target) {
-    const title = normTitle(item.title);
+    const title = compareTitle(item.title);
     let value = 0;
     if (title === target) value += 120;
     else if (title.startsWith(target)) value += 60;
@@ -1032,10 +1036,24 @@ footer strong{color:#d8d8d8}
     return value;
   }
 
+  function archiveTitleQuery(q) {
+    const clean = String(q || '')
+      .replace(/["\\]/g, ' ')
+      .replace(/[(){}\[\]:^~?*|&!+/,-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return clean ? 'title:("' + clean + '") AND mediatype:movies' : '';
+  }
+
   async function loadArchiveSearch(q, token) {
     const grid = $('#search-archive');
+    const archiveQuery = archiveTitleQuery(q);
+    if (!archiveQuery) {
+      if (grid) grid.replaceChildren(errBox('Escribí un título para buscar en el archivo público.'));
+      return;
+    }
     try {
-      const result = await archiveSearch(q + ' AND mediatype:movies', { rows: 18, page: 1 });
+      const result = await archiveSearch(archiveQuery, { rows: 18, page: 1 });
       if (token !== searchToken || !state.search) return;
       state.search.archiveItems = result.items;
       state.search.archiveTotal = result.total;
@@ -1055,7 +1073,7 @@ footer strong{color:#d8d8d8}
           more.disabled = true;
           more.textContent = 'Cargando…';
           try {
-            const next = await archiveSearch(q + ' AND mediatype:movies', { rows: 18, page: state.search.archivePage + 1 });
+            const next = await archiveSearch(archiveQuery, { rows: 18, page: state.search.archivePage + 1 });
             state.search.archivePage += 1;
             state.search.archiveItems = state.search.archiveItems.concat(next.items);
             grid.append(...next.items.map((item) => card(item)));

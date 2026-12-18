@@ -37,6 +37,7 @@ No tiene backend ni build step: el navegador consulta metadatos públicos de Cin
 - **Búsqueda**: `https://archive.org/advancedsearch.php` (JSON, CORS `*`). Todas las consultas agregan `format:(MPEG4)` para excluir ítems sin video reproducible: de 30.717 películas de `feature_films` quedan 22.487 reproducibles.
 - **Ficha y video**: `https://archive.org/metadata/{id}`; se elige el mejor video (prioridad MP4 h.264 → MP4 → M4V → WebM → OGV) y se arma `https://archive.org/download/{id}/{archivo}`.
 - **Multiparte**: copias con `1of5`, `part1`, etc. se encadenan como playlist con badge "Parte X de N".
+- **Búsqueda del archivo**: al buscar desde el header se consulta `title:("texto") AND mediatype:movies` (coincidencia por título, no texto completo) y `format:(MPEG4)` se agrega siempre salvo que la consulta ya lo incluya.
 - **Clásicos destacados**: la fila principal filtra `avg_rating:[3.5 TO 5]` (3.111 títulos) para evitar basura; las filas por género usan `subject:`.
 - **Series de TV clásicas**: `collection:classic_tv AND mediatype:movies AND format:(MPEG4)` (7.651 ítems reproducibles).
 
@@ -45,7 +46,7 @@ No tiene backend ni build step: el navegador consulta metadatos públicos de Cin
 - **Hero**: película destacada de `movie/top` con fondo desenfocado, logo, año, rating, duración y sinopsis.
 - **Filas**: 2 de películas + 8 de géneros + Top 10 numerado + Mi lista + 6 de series + 7 del archivo. Carga diferida con `IntersectionObserver`.
 - **Explorar**: vista dedicada con filtros de tipo (Películas/Series), orden (Tendencias/Estrenos/Mejor valoradas) y género; scroll infinito de a 50 títulos (`skip`), sin tope práctico.
-- **Búsqueda**: un solo buscador para catálogo general (6 catálogos Cinemeta fusionados, hasta 120 resultados) + clásicos del archivo (18 por página, "Ver más clásicos").
+- **Búsqueda**: un solo buscador para catálogo general (6 catálogos Cinemeta fusionados; ordena por coincidencia exacta de título —ignorando artículo inicial como "The"— y rating) + clásicos del archivo (18 por página, "Ver más clásicos").
 - **Mi lista**: `localStorage` (`cinebox:list:v2`), migra la lista vieja (`cinebox:list`).
 - **Enlaces directos**: `#/ver/c:movie:tt0133093`, `#/ver/c:series:tt0903747`, `#/ver/a:{identifier}` abren la ficha al cargar.
 - **Teclado**: `Esc` cierra el modal; `/` enfoca la búsqueda.
