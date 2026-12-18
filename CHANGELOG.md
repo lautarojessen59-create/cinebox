@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0 — 2026-12-18
+
+- Cero anuncios en todos los servidores: se eliminan Embed69, VidSrc, VidSrc 2 y VidNest (con publicidad, popups o redirecciones). Quedan solo VidLink (por defecto) y VidFast, ambos sin publicidad, sin detección de bloqueadores y sin bloqueo por adblock.
+- VidLink usa el ID de TMDB (resuelto desde Cinemeta y cacheado; `?lang=es&sub=es` según preferencias) y, si el título no tiene TMDB, se cambia automáticamente a VidFast. Iframes sin `sandbox` (los dos proveedores muestran "Please Disable Sandbox" si se aíslan) y política de referrer por proveedor (`strict-origin-when-cross-origin` para VidLink, `no-referrer` para VidFast, que con la otra política devuelve error 555).
+- Latanime ahora reproduce en un `<video>` nativo propio, sin iframes ni anuncios: resolución directa de `mp4upload` (página de embed o lector `r.jina.ai`, con extracción de MP4 corregida para no confundir `mp4upload.com` con la extensión) y `hexload` (`POST /download`). El video y el documento usan `no-referrer` porque mp4upload responde 403 si recibe `Referer`.
+- Chips de fuentes de Latanime con `★` para hosts directos, aviso de error con "Probar <otro host>" y "↻ Reintentar", y fallback a VidLink/VidFast si Latanime no tiene el episodio o falla. `clearPlayer` con token `playerSeq` para evitar que temporizadores viejos oculten avisos al cambiar de servidor.
+- Textos de ficha, ajustes, pie y notas actualizados (sin menciones a servidores eliminados); README reescrito con la verificación v2.3.0 y límites conocidos (incluido que el `POST` de hexload falla por CORS en Chrome por encabezados duplicados del servidor).
+
 ## 2.2.0 — 2026-12-17
 
 - Audio en español latino: Embed69 (`embed69.org/f/{imdb}/` y `/f/{imdb}-{temporada}x{episodio}/`) pasa a ser el servidor por defecto y abre en LAT (latino) cuando el título lo tiene, con selector propio de audio, subtítulos y servidores; se quita VidLink.

@@ -5,16 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CINEBOX — películas y series gratis en streaming. Catálogo completo, estrenos, clásicos de Internet Archive. Sin registro.">
 <meta name="theme-color" content="#0b0b0b">
+<!-- Sin referrer para recursos propios: mp4upload (Latanime) rechaza los MP4 directos si recibe Referer. Los iframes de VidLink/VidFast fijan su propia política. -->
+<meta name="referrer" content="no-referrer">
 <title>CINEBOX — Películas y series gratis</title>
 <link rel="preconnect" href="https://v3-cinemeta.strem.io" crossorigin>
 <link rel="preconnect" href="https://images.metahub.space">
 <link rel="preconnect" href="https://episodes.metahub.space">
-<link rel="preconnect" href="https://embed69.org">
+<link rel="preconnect" href="https://vidlink.pro">
+<link rel="preconnect" href="https://vidfast.vc">
 <link rel="preconnect" href="https://latanime.org">
 <link rel="preconnect" href="https://api.tvmaze.com">
 <link rel="preconnect" href="https://archive.org">
 <link rel="dns-prefetch" href="https://v3-cinemeta.strem.io">
-<link rel="dns-prefetch" href="https://embed69.org">
+<link rel="dns-prefetch" href="https://vidlink.pro">
+<link rel="dns-prefetch" href="https://vidfast.vc">
 <link rel="dns-prefetch" href="https://images.metahub.space">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e50914'/%3E%3Cpath d='M26 18l22 14-22 14z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
@@ -326,8 +330,8 @@ footer strong{color:#d8d8d8}
 <section id="view-list" class="page hidden"></section>
 
 <footer>
-  <p><strong>CINEBOX</strong> no aloja ni transmite contenido propio. Las fichas, portadas y sinopsis provienen de catálogos públicos de metadatos (Cinemeta / IMDb / TMDB y TVMaze para completar episodios). La reproducción de películas y series se realiza desde servidores de terceros: Embed69 (principal, con audio en español latino cuando está disponible), Latanime (anime en español latino/castellano) y servidores alternativos; los clásicos se reproducen desde <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>, biblioteca pública sin fines de lucro. El audio y los subtítulos se abren en español por preferencia; la disponibilidad real de cada pista depende del servidor o de la copia.</p>
-  <p>HTML, CSS y JavaScript. Sin cuentas, sin backend, sin registro.</p>
+  <p><strong>CINEBOX</strong> no aloja ni transmite contenido propio. Las fichas, portadas y sinopsis provienen de catálogos públicos de metadatos (Cinemeta / IMDb / TMDB y TVMaze para completar episodios). La reproducción de películas y series usa reproductores sin publicidad (VidLink y VidFast); el anime en español latino/castellano se reproduce en nuestro propio reproductor a partir de Latanime, sin anuncios, ventanas emergentes ni redirecciones; los clásicos se reproducen desde <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>, biblioteca pública sin fines de lucro. El audio y los subtítulos se abren en español por preferencia; la disponibilidad real de cada pista depende de la fuente o de la copia.</p>
+  <p>HTML, CSS y JavaScript. Sin cuentas, sin backend, sin registro, sin bloqueo por bloqueador de anuncios.</p>
 </footer>
 
 <div id="modal" class="modal hidden" aria-hidden="true">
@@ -380,7 +384,7 @@ footer strong{color:#d8d8d8}
       <label for="set-subs">Subtítulos<small>Se activan cuando el reproductor los ofrece</small></label>
       <select id="set-subs" class="set-select"></select>
     </div>
-    <p class="settings-note"><strong>Español por defecto.</strong> <strong>Embed69</strong> (reproductor principal) abre en español latino cuando está disponible y trae su propio selector de audio, subtítulos y servidores dentro del video. En los demás servidores se envía el idioma elegido como preferencia; si no tienen esa pista, reproducen la que tengan. En <strong>Latanime</strong> (anime) se busca la versión latina y, si no existe, la castellana. En los clásicos de Internet Archive se activan los subtítulos disponibles según tu preferencia; el audio de esos clásicos es el original.</p>
+    <p class="settings-note"><strong>Español por defecto.</strong> En <strong>VidLink</strong> se envía el idioma de audio y de subtítulos que elijas cuando la fuente lo admite; <strong>VidFast</strong> reproduce el audio original con subtítulos cuando están disponibles. Ninguno tiene publicidad ni ventanas emergentes. En <strong>Latanime</strong> (anime) se busca la versión latina y, si no existe, la castellana, y se reproduce en nuestro reproductor propio sin anuncios. En los clásicos de Internet Archive se activan los subtítulos disponibles según tu preferencia; el audio de esos clásicos es el original.</p>
     <div class="settings-actions">
       <button class="btn ghost small" id="set-reset" type="button">Restablecer (Español)</button>
       <button class="btn primary small" id="set-done" type="button">Listo</button>
@@ -455,15 +459,12 @@ footer strong{color:#d8d8d8}
     'Action & Adventure':'Acción y aventura','Sci-Fi & Fantasy':'Ciencia ficción y fantasía','Science Fiction':'Ciencia ficción'
   };
 
-  /* Servidores de reproducción (se abren dentro del reproductor) */
+  /* Servidores sin publicidad (se abren dentro del reproductor, sin ventanas emergentes ni redirecciones) */
   const PROVIDERS = [
-    { id:'embed69',  label:'Embed69',  ownLang:true, movie:(id)=>`https://embed69.org/f/${id}/`, tv:(id,s,e)=>`https://embed69.org/f/${id}-${s}x${String(e).padStart(2,'0')}/` },
-    { id:'vidfast',  label:'VidFast',  movie:(id)=>`https://vidfast.vc/movie/${id}`,           tv:(id,s,e)=>`https://vidfast.vc/tv/${id}/${s}/${e}` },
-    { id:'vidsrcsh', label:'VidSrc',   movie:(id)=>`https://vidsrc.sh/embed/movie?imdb=${id}`, tv:(id,s,e)=>`https://vidsrc.sh/embed/tv?imdb=${id}&season=${s}&episode=${e}` },
-    { id:'vidsrcto', label:'VidSrc 2', movie:(id)=>`https://vidsrc.to/embed/movie/${id}`,     tv:(id,s,e)=>`https://vidsrc.to/embed/tv/${id}/${s}/${e}` },
-    { id:'vidnest',  label:'VidNest',  movie:(id)=>`https://vidnest.fun/movie/${id}`,         tv:(id,s,e)=>`https://vidnest.fun/tv/${id}/${s}/${e}` }
+    { id:'vidlink', label:'VidLink', tmdb:true, movie:(id)=>`https://vidlink.pro/movie/${id}`, tv:(id,s,e)=>`https://vidlink.pro/tv/${id}/${s}/${e}` },
+    { id:'vidfast', label:'VidFast', movie:(id)=>`https://vidfast.vc/movie/${id}`,          tv:(id,s,e)=>`https://vidfast.vc/tv/${id}/${s}/${e}` }
   ];
-  const LAT_PREFERRED_HOSTS = ['mp4upload','doodstream','uqload','mixdrop','mxdrop','yourupload','ok','mega','hexload','byse','voe','filemoon','dsvplay','savefiles','listeamed','lulu','vidply','fembed2','sbface'];
+  const LAT_PREFERRED_HOSTS = ['mp4upload','hexload','voe','uqload','filemoon','mixdrop','mxdrop','yourupload','ok','mega','byse','doodstream','dsvplay','savefiles','listeamed','lulu','vidply','fembed2','sbface'];
 
   /* Filas de la portada */
   const ROWS = [
@@ -701,6 +702,7 @@ footer strong{color:#d8d8d8}
       key: 'c:' + type + ':' + id,
       provider: 'cine',
       id,
+      tmdb: String(meta.moviedb_id || meta.tmdb_id || ''),
       type,
       anime,
       country,
@@ -1614,6 +1616,7 @@ footer strong{color:#d8d8d8}
   const archiveCache = new Map();
   let current = null;
   let blobUrls = [];
+  let playerSeq = 0;
 
   /* ---------- preferencias: audio y subtítulos ---------- */
   function langById(list, id) {
@@ -1875,8 +1878,15 @@ footer strong{color:#d8d8d8}
   }
 
   function clearPlayer() {
+    playerSeq += 1;
     const video = $('video', shell);
-    if (video) { try { video.pause(); } catch (err) {} }
+    if (video) {
+      try {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      } catch (err) { /* nada */ }
+    }
     $$('iframe, video, .player-fallback', shell).forEach((node) => node.remove());
     blobUrls.forEach((url) => { try { URL.revokeObjectURL(url); } catch (err) { /* nada */ } });
     blobUrls = [];
@@ -1934,6 +1944,7 @@ footer strong{color:#d8d8d8}
     if (full.cast && full.cast.length) item.cast = full.cast;
     if (full.country && full.country.length) item.country = full.country;
     if (full.anime) item.anime = true;
+    if (full.tmdb) item.tmdb = full.tmdb;
     if (full.originalTitle) item.originalTitle = full.originalTitle;
     if (full.videos && full.videos.length) item.videos = full.videos;
     if (item.type === 'series' && item.videos && item.videos.length) scheduleGapFill(item);
@@ -2092,14 +2103,16 @@ footer strong{color:#d8d8d8}
   function serverNoteText() {
     if (!current) return '';
     if (current.lat) {
-      return 'Catálogo de anime con audio latino (o castellano si no hay versión latina). Primero se elige la fuente más estable; algunas piden tocar “Play” o cerrar un anuncio. Si una no carga, probá otra o tocá “↻ Reintentar”.';
+      return 'El anime se reproduce en nuestro reproductor propio, sin publicidad, ventanas emergentes ni redirecciones. Se busca primero la versión latina y, si no existe, la castellana. Si una fuente no responde, elegí otra o tocá “↻ Reintentar”.';
     }
     const provider = PROVIDERS[current.provider] || PROVIDERS[0];
-    if (provider.id === 'embed69') {
-      return 'Embed69 abre en español latino cuando el título lo tiene disponible y trae su propio menú de audio, subtítulos y servidores dentro del video. Si no ves la pista esperada, cambiala desde el engranaje del reproductor; si tarda o da error, tocá “↻ Reintentar”.' +
-        (isAnime(current.item) ? ' En anime, si el episodio no está en Embed69, probá “Latanime”.' : '');
+    if (provider.id === 'vidlink') {
+      const subs = subPref();
+      return 'VidLink reproduce sin publicidad ni ventanas emergentes. Se abre con tu audio preferido (' + audioPref().label.toLowerCase() + ') cuando la fuente lo tiene y con subtítulos en ' + (subs.id === 'off' ? 'ninguno' : subs.label.toLowerCase()) + '. Si no carga, probá VidFast o “↻ Reintentar”.' +
+        (isAnime(current.item) ? ' En anime, si el episodio no está acá, probá “Latanime (Latino)”.' : '');
     }
-    return 'Este servidor recibe tu idioma preferido (' + audioPref().label.toLowerCase() + ') cuando lo admite; si no tiene esa pista, reproduce la disponible. Si no carga, probá “↻ Reintentar” o Embed69.';
+    return 'VidFast reproduce sin publicidad ni ventanas emergentes. Usa el audio original del título, con subtítulos cuando están disponibles. Si no carga, probá VidLink o “↻ Reintentar”.' +
+      (isAnime(current.item) ? ' En anime, probá “Latanime (Latino)” para audio latino.' : '');
   }
 
   function renderServers() {
@@ -2145,42 +2158,56 @@ footer strong{color:#d8d8d8}
   }
 
   function applyLangParams(url, provider) {
-    if (!provider || provider.ownLang) return url;
+    if (!provider || provider.id !== 'vidlink') return url;
     const audio = audioPref();
     const subs = subPref();
     let parsed;
     try { parsed = new URL(url); } catch (err) { return url; }
-    if (provider.id === 'vidsrcsh' || provider.id === 'vidsrcto') {
-      if (audio.code) parsed.searchParams.set('ds_lang', audio.code);
-    } else {
-      if (audio.code) parsed.searchParams.set('lang', audio.code);
-      if (subs.id !== 'off' && subs.code) parsed.searchParams.set('sub', subs.code);
-    }
+    if (audio.code) parsed.searchParams.set('lang', audio.code);
+    if (subs.id !== 'off' && subs.code) parsed.searchParams.set('sub', subs.code);
     return parsed.toString();
   }
 
-  function embedUrl(item, provider, season, episode) {
+  function embedUrl(item, provider, season, episode, mediaId) {
     const s = season == null ? 1 : season;
     const e = episode == null ? 1 : episode;
-    const base = item.type === 'series' ? provider.tv(item.id, s, e) : provider.movie(item.id);
+    const id = mediaId || item.id;
+    const base = item.type === 'series' ? provider.tv(id, s, e) : provider.movie(id);
     return applyLangParams(base, provider);
   }
 
-  function attachIframe(url, title) {
+  function attachIframe(url, title, provider) {
     const iframe = document.createElement('iframe');
     iframe.src = url;
-    iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write');
+    iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
     iframe.setAttribute('allowfullscreen', '');
-    iframe.setAttribute('referrerpolicy', 'origin-when-cross-origin');
+    // VidLink y VidFast rechazan el atributo sandbox (muestran "Please Disable Sandbox"), así que no se usa.
+    // Ambos son reproductores sin publicidad; su propio código no abre ventanas ni redirige.
+    // VidFast exige que no se envíe referrer; VidLink funciona con el referrer normal del sitio.
+    iframe.setAttribute('referrerpolicy', provider && provider.id === 'vidfast' ? 'no-referrer' : 'strict-origin-when-cross-origin');
     iframe.title = title;
+    const iframeSeq = playerSeq;
     iframe.addEventListener('load', () => {
       note.classList.add('hidden');
       if (current && current.item.type === 'series') updatePartBadge();
     });
     shell.append(iframe);
     setTimeout(() => {
-      if (note && !note.classList.contains('hidden')) note.classList.add('hidden');
+      if (iframeSeq === playerSeq && note && !note.classList.contains('hidden')) note.classList.add('hidden');
     }, 8000);
+  }
+
+  function ensureTmdb(item) {
+    if (item.tmdb) return Promise.resolve(item.tmdb);
+    if (item._tmdbPromise) return item._tmdbPromise;
+    item._tmdbPromise = fetchJSON(CINE + '/meta/' + item.type + '/' + item.id + '.json', { timeout: 8000 })
+      .then((data) => {
+        const meta = data && data.meta;
+        if (meta && meta.moviedb_id) item.tmdb = String(meta.moviedb_id);
+        return item.tmdb || '';
+      })
+      .catch(() => '');
+    return item._tmdbPromise;
   }
 
   function mountEmbed() {
@@ -2188,8 +2215,29 @@ footer strong{color:#d8d8d8}
     clearPlayer();
     if (current.lat) { mountLatanime(); return; }
     const item = current.item;
-    const provider = PROVIDERS[current.provider] || PROVIDERS[0];
-    attachIframe(embedUrl(item, provider, current.season, current.episode), item.title);
+    const ref = current;
+    const providerIndex = current.provider;
+    const provider = PROVIDERS[providerIndex] || PROVIDERS[0];
+    if (provider.tmdb && !item.tmdb) {
+      if (!item._tmdbPromise) {
+        showNote('<div class="spinner"></div><span>Preparando ' + esc(provider.label) + '…</span>');
+        ensureTmdb(item).then(() => {
+          if (current !== ref || !current || current.item.key !== item.key || current.lat || current.provider !== providerIndex) return;
+          mountEmbed();
+        });
+        return;
+      }
+      // Sin ID de TMDB no se puede abrir VidLink: se usa VidFast (IMDb) automáticamente.
+      const fastIndex = PROVIDERS.findIndex((entry) => entry.id === 'vidfast');
+      if (fastIndex >= 0 && fastIndex !== providerIndex) {
+        current.provider = fastIndex;
+        renderServers();
+        attachIframe(embedUrl(item, PROVIDERS[fastIndex], current.season, current.episode, item.id), item.title, PROVIDERS[fastIndex]);
+        return;
+      }
+    }
+    const mediaId = provider.tmdb ? item.tmdb : item.id;
+    attachIframe(embedUrl(item, provider, current.season, current.episode, mediaId), item.title, provider);
   }
 
   /* ---------- Latanime (anime en español) ---------- */
@@ -2453,7 +2501,7 @@ footer strong{color:#d8d8d8}
     const candidates = await latCandidatesFor(item);
     if (!candidates.length) {
       const error = new Error('Sin coincidencias en Latanime');
-      error.userMessage = 'No encontramos “' + item.title + '” en Latanime. Probá con Embed69 u otro servidor.';
+      error.userMessage = 'No encontramos “' + item.title + '” en Latanime. Probá con VidLink o VidFast.';
       throw error;
     }
     const sortCand = (list) => list.slice().sort((a, b) => a.tier - b.tier || latLangRank(a.lang) - latLangRank(b.lang) || (a.part || 0) - (b.part || 0));
@@ -2468,7 +2516,7 @@ footer strong{color:#d8d8d8}
         } catch (err) { /* siguiente candidato */ }
       }
       const error = new Error('Película no disponible en Latanime');
-      error.userMessage = 'No encontramos esta película en Latanime. Probá con Embed69 u otro servidor.';
+      error.userMessage = 'No encontramos esta película en Latanime. Probá con VidLink o VidFast.';
       throw error;
     }
     const requested = Number(season);
@@ -2497,14 +2545,17 @@ footer strong{color:#d8d8d8}
       } catch (err) { /* siguiente candidato */ }
     }
     const error = new Error('Episodio no disponible en Latanime');
-    error.userMessage = 'Latanime no tiene disponible ' + (requested === 0 ? 'el especial ' + ep : 'T' + requested + ' E' + ep) + ' de “' + item.title + '”. Probá con Embed69 u otro servidor.';
+    error.userMessage = 'Latanime no tiene disponible ' + (requested === 0 ? 'el especial ' + ep : 'T' + requested + ' E' + ep) + ' de “' + item.title + '”. Probá con VidLink o VidFast.';
     throw error;
   }
+
+  /* ---------- reproducción directa sin anuncios (Latanime) ---------- */
+  const LAT_DIRECT_HOSTS = ['mp4upload', 'hexload'];
 
   function latResolvedHint() {
     const info = current && current.latInfo;
     if (!info) return '';
-    return info.label + ' · algunas fuentes piden tocar Play; si una no carga, probá otra.';
+    return info.label + ' · reproducción propia sin anuncios';
   }
 
   function renderLatHosts() {
@@ -2517,7 +2568,7 @@ footer strong{color:#d8d8d8}
     }
     box.innerHTML = '<span class="label">Fuente Latanime</span>' +
       current.latPlayers.map((player) =>
-        '<button class="server' + (player.host === current.latHost ? ' active' : '') + '" type="button" data-lat-host="' + esc(player.host) + '">' + esc(player.host) + '</button>'
+        '<button class="server' + (player.host === current.latHost ? ' active' : '') + '" type="button" data-lat-host="' + esc(player.host) + '" title="' + (LAT_DIRECT_HOSTS.includes(player.host) ? 'Reproducción directa sin anuncios' : 'Probar fuente') + '">' + esc(player.host) + (LAT_DIRECT_HOSTS.includes(player.host) ? ' ★' : '') + '</button>'
       ).join('') +
       '<span class="lat-hint">' + esc(latResolvedHint()) + '</span>';
     $$('[data-lat-host]', box).forEach((button) => button.addEventListener('click', () => {
@@ -2527,14 +2578,155 @@ footer strong{color:#d8d8d8}
     box.classList.remove('hidden');
   }
 
-  function playLatHost(host, token) {
-    if (!current || !current.latPlayers || !current.latPlayers.length) return;
-    if (token != null && token !== current.latToken) return;
-    const player = current.latPlayers.find((entry) => entry.host === host) || current.latPlayers[0];
+  function latMediaUrl(text) {
+    const cleaned = String(text || '').replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+    const match = cleaned.match(/https?:\/\/[^\s"'<>)\\]+?\.mp4(?!\w)(?:\?[^\s"'<>)\\]*)?/i);
+    return match ? match[0] : '';
+  }
+
+  function latFetchTimeout(url, opts = {}, ms = 22000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    return fetch(url, { ...opts, signal: controller.signal }).finally(() => clearTimeout(timer));
+  }
+
+  async function resolveLatSource(player) {
+    const host = String(player.host || '').toLowerCase();
+    const sourceUrl = String(player.url || '');
+    if (host === 'hexload') {
+      const idMatch = sourceUrl.match(/hexload\.com\/(?:embed-|e\/|d\/)?([A-Za-z0-9]+)/i);
+      if (!idMatch) throw new Error('Enlace de Hexload inválido');
+      const response = await latFetchTimeout('https://hexload.com/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'op=download3&id=' + encodeURIComponent(idMatch[1]) + '&ajax=1&method_free=1&dataType=json'
+      }, 20000);
+      if (!response.ok) throw new Error('Hexload HTTP ' + response.status);
+      const data = await response.json();
+      const url = data && data.result && data.result.url;
+      if (!url || !/^https?:\/\//i.test(url)) throw new Error('Hexload no devolvió video');
+      return { url, host, label: 'Hexload' };
+    }
+    if (host === 'mp4upload') {
+      const embed = sourceUrl.replace(/^http:\/\//i, 'https://');
+      let html = '';
+      try {
+        const response = await latFetchTimeout(embed, {}, 4500);
+        if (response.ok) html = await response.text();
+      } catch (err) { html = ''; }
+      let url = latMediaUrl(html);
+      if (!url) {
+        const reader = await latFetchTimeout('https://r.jina.ai/' + embed, {}, 22000);
+        if (!reader.ok) throw new Error('Lector HTTP ' + reader.status);
+        url = latMediaUrl(await reader.text());
+      }
+      if (!url) throw new Error('Mp4upload no devolvió un enlace directo');
+      return { url, host, label: 'Mp4upload' };
+    }
+    // Otros hosts: solo si la página expone un MP4 directo legible (sin ejecutar anuncios).
+    try {
+      const reader = await latFetchTimeout('https://r.jina.ai/' + sourceUrl, {}, 18000);
+      if (reader.ok) {
+        const url = latMediaUrl(await reader.text());
+        if (url) return { url, host, label: host };
+      }
+    } catch (err) { /* seguimos */ }
+    throw new Error('La fuente ' + host + ' no tiene reproducción directa');
+  }
+
+  function latRemoveMedia() {
+    $$('iframe, video, .player-fallback', shell).forEach((node) => node.remove());
+  }
+
+  function mountDirect(mediaUrl, opts = {}) {
+    const seq = playerSeq;
+    latRemoveMedia();
+    const video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    // mp4upload rechaza (403) los enlaces directos si llega un Referer; sin referrer reproduce normal.
+    video.setAttribute('referrerpolicy', 'no-referrer');
+    video.preload = 'auto';
+    if (opts.title) video.title = opts.title;
+    video.src = mediaUrl;
+    let settled = false;
+    let watchdog = null;
+    const succeed = () => {
+      if (seq !== playerSeq || settled) return;
+      settled = true;
+      if (watchdog) clearTimeout(watchdog);
+      note.classList.add('hidden');
+      if (current && current.item.type === 'series') updatePartBadge();
+    };
+    const fail = () => {
+      if (seq !== playerSeq || settled) return;
+      settled = true;
+      if (watchdog) clearTimeout(watchdog);
+      latRemoveMedia();
+      if (typeof opts.onFail === 'function') opts.onFail();
+    };
+    video.addEventListener('loadedmetadata', succeed);
+    video.addEventListener('canplay', succeed);
+    video.addEventListener('playing', succeed);
+    video.addEventListener('error', fail);
+    watchdog = setTimeout(() => { if (!settled && video.readyState < 1) fail(); }, 25000);
+    shell.append(video);
+    try {
+      const started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(() => {});
+    } catch (err) { /* el usuario presiona play */ }
+  }
+
+  function latShowError(hostLabel, seq) {
+    if (!current || seq !== playerSeq) return;
+    latRemoveMedia();
+    const alt = (current.latPlayers || []).find((player) => player.host !== current.latHost && LAT_DIRECT_HOSTS.includes(player.host));
+    const altBtn = alt ? '<button class="btn ghost small" id="lat-alt" type="button" style="pointer-events:auto">Probar ' + esc(alt.host) + '</button>' : '';
+    showNote('<span>No se pudo reproducir ' + (hostLabel ? '“' + esc(hostLabel) + '”' : 'esta fuente') + ' sin anuncios. ' + (alt ? 'Probá la otra fuente directa.' : 'Probá otra fuente de la lista.') + '</span>' + altBtn +
+      '<button class="btn ghost small" id="lat-retry" type="button" style="pointer-events:auto">↻ Reintentar</button>');
+    const retry = $('#lat-retry');
+    if (retry) retry.addEventListener('click', () => { if (current) playLatHost(current.latHost); });
+    const altButton = $('#lat-alt');
+    if (altButton && alt) altButton.addEventListener('click', () => playLatHost(alt.host));
+  }
+
+  async function latTryPlay(player, item, seq) {
     current.latHost = player.host;
-    clearPlayer();
     renderLatHosts();
-    attachIframe(player.url, current.item.title + ' — Latanime (' + player.host + ')');
+    showNote('<div class="spinner"></div><span>Preparando ' + esc(player.host) + ' sin publicidad…</span>');
+    try {
+      const resolved = await resolveLatSource(player);
+      if (!current || current.item.key !== item.key || !current.lat || seq !== playerSeq) return true;
+      mountDirect(resolved.url, {
+        title: item.title + ' — ' + resolved.label,
+        onFail: () => latShowError(player.host, seq)
+      });
+      return true;
+    } catch (err) {
+      return !current || current.item.key !== item.key || !current.lat || seq !== playerSeq;
+    }
+  }
+
+  async function playLatHost(host) {
+    if (!current || !current.latPlayers || !current.latPlayers.length) return;
+    const item = current.item;
+    const players = current.latPlayers;
+    const first = players.find((entry) => entry.host === host) || players[0];
+    current.latHost = first.host;
+    clearPlayer();
+    const seq = playerSeq;
+    renderLatHosts();
+    if (await latTryPlay(first, item, seq)) return;
+    if (!current || current.item.key !== item.key || !current.lat || seq !== playerSeq) return;
+    if (LAT_DIRECT_HOSTS.includes(first.host)) {
+      const alt = players.find((entry) => entry.host !== first.host && LAT_DIRECT_HOSTS.includes(entry.host));
+      if (alt) {
+        if (await latTryPlay(alt, item, seq)) return;
+        if (!current || current.item.key !== item.key || !current.lat || seq !== playerSeq) return;
+      }
+    }
+    latShowError(current.latHost, seq);
   }
 
   async function mountLatanime() {
@@ -2551,7 +2743,7 @@ footer strong{color:#d8d8d8}
       if (!current || current.item.key !== item.key || !current.lat || token !== current.latToken) return;
       if (!players.length) {
         const error = new Error('Sin fuentes en Latanime');
-        error.userMessage = 'Latanime no devolvió fuentes de video para este episodio. Probá con Embed69 u otro servidor.';
+        error.userMessage = 'Latanime no devolvió fuentes de video para este episodio. Probá con VidLink o VidFast.';
         throw error;
       }
       current.latPlayers = players;
@@ -2565,20 +2757,24 @@ footer strong{color:#d8d8d8}
       };
       const preferred = players.some((player) => player.host === current.latHost) ? current.latHost : players[0].host;
       current.latHost = preferred;
-      playLatHost(preferred, token);
+      playLatHost(preferred);
     } catch (error) {
       if (!current || current.item.key !== item.key || !current.lat || token !== current.latToken) return;
-      const message = (error && error.userMessage) || 'No se pudo cargar desde Latanime. Revisá la conexión o probá con Embed69 u otro servidor.';
-      showNote('<span>' + esc(message) + '</span><button class="btn ghost small" id="lat-fallback" type="button" style="pointer-events:auto">Probar con Embed69</button>');
-      const fallback = $('#lat-fallback');
-      if (fallback) fallback.addEventListener('click', () => {
+      const message = (error && error.userMessage) || 'No se pudo cargar desde Latanime. Revisá la conexión o probá con VidLink o VidFast.';
+      showNote('<span>' + esc(message) + '</span><button class="btn ghost small" id="lat-fallback" type="button" style="pointer-events:auto">Probar VidLink</button><button class="btn ghost small" id="lat-fallback-fast" type="button" style="pointer-events:auto">Probar VidFast</button>');
+      const goServer = (id) => {
         if (!current || current.item.provider !== 'cine') return;
         current.lat = false;
         current.latPlayers = null;
         current.latToken = (current.latToken || 0) + 1;
+        current.provider = Math.max(0, PROVIDERS.findIndex((provider) => provider.id === id));
         renderServers();
         mountEmbed();
-      });
+      };
+      const fallback = $('#lat-fallback');
+      if (fallback) fallback.addEventListener('click', () => goServer('vidlink'));
+      const fallbackFast = $('#lat-fallback-fast');
+      if (fallbackFast) fallbackFast.addEventListener('click', () => goServer('vidfast'));
     }
   }
 
