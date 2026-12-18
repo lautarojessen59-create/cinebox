@@ -6,6 +6,16 @@
 <meta name="description" content="CINEBOX — películas y series gratis en streaming. Catálogo completo, estrenos, clásicos de Internet Archive. Sin registro.">
 <meta name="theme-color" content="#0b0b0b">
 <title>CINEBOX — Películas y series gratis</title>
+<link rel="preconnect" href="https://v3-cinemeta.strem.io" crossorigin>
+<link rel="preconnect" href="https://images.metahub.space">
+<link rel="preconnect" href="https://episodes.metahub.space">
+<link rel="preconnect" href="https://embed69.org">
+<link rel="preconnect" href="https://latanime.org">
+<link rel="preconnect" href="https://api.tvmaze.com">
+<link rel="preconnect" href="https://archive.org">
+<link rel="dns-prefetch" href="https://v3-cinemeta.strem.io">
+<link rel="dns-prefetch" href="https://embed69.org">
+<link rel="dns-prefetch" href="https://images.metahub.space">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e50914'/%3E%3Cpath d='M26 18l22 14-22 14z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -173,7 +183,13 @@ button{font-family:inherit}
 .server{background:#232323;border:1px solid #3a3a3a;color:#d8d8d8;border-radius:4px;padding:6px 11px;font-size:.78rem;cursor:pointer}
 .server:hover{border-color:#777;color:#fff}
 .server.active{background:#fff;color:#000;border-color:#fff;font-weight:700}
-.server-note{font-size:.76rem;color:#8a8a8a;margin:-6px 0 14px}
+.server-note{font-size:.76rem;color:#8a8a8a;margin:-6px 0 14px;line-height:1.5}
+.lat-servers{margin:-4px 0 12px;padding:8px 10px;background:#151515;border:1px solid #2b2b2b;border-radius:6px}
+.lat-servers .label{color:#bdbdbd}
+.lat-servers .server{padding:4px 9px;font-size:.74rem}
+.server-retry{opacity:.8}
+.lat-hint{flex-basis:100%;font-size:.72rem;color:#8d8d8d;line-height:1.45}
+.ep-note{font-size:.76rem;color:#9a9a9a;line-height:1.45;margin:-8px 0 16px;padding:0 2px}
 .episodes{margin:0 0 18px;border-top:1px solid var(--line);padding-top:14px}
 .ep-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .ep-head h3{margin:0;font-size:1rem;letter-spacing:.02em}
@@ -310,7 +326,7 @@ footer strong{color:#d8d8d8}
 <section id="view-list" class="page hidden"></section>
 
 <footer>
-  <p><strong>CINEBOX</strong> no aloja ni transmite contenido propio. Las fichas, portadas y sinopsis provienen de catálogos públicos de metadatos (Cinemeta / IMDb / TMDB). La reproducción de películas y series se realiza desde servidores de terceros; los clásicos se reproducen desde <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>, biblioteca pública sin fines de lucro. El idioma de audio y los subtítulos se abren en español por preferencia; la disponibilidad real de cada pista depende del servidor o de la copia.</p>
+  <p><strong>CINEBOX</strong> no aloja ni transmite contenido propio. Las fichas, portadas y sinopsis provienen de catálogos públicos de metadatos (Cinemeta / IMDb / TMDB y TVMaze para completar episodios). La reproducción de películas y series se realiza desde servidores de terceros: Embed69 (principal, con audio en español latino cuando está disponible), Latanime (anime en español latino/castellano) y servidores alternativos; los clásicos se reproducen desde <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>, biblioteca pública sin fines de lucro. El audio y los subtítulos se abren en español por preferencia; la disponibilidad real de cada pista depende del servidor o de la copia.</p>
   <p>HTML, CSS y JavaScript. Sin cuentas, sin backend, sin registro.</p>
 </footer>
 
@@ -339,10 +355,12 @@ footer strong{color:#d8d8d8}
       </div>
       <div class="subnote hidden" id="m-subnote"></div>
       <div class="servers" id="m-servers"></div>
+      <div class="servers lat-servers hidden" id="m-lat-servers"></div>
       <div class="server-note" id="m-server-note"></div>
       <p class="desc" id="m-desc"></p>
       <div class="tags" id="m-tags"></div>
       <div class="episodes hidden" id="m-episodes"></div>
+      <div class="ep-note hidden" id="m-epnote"></div>
       <div class="modal-links" id="m-links"></div>
     </div>
   </div>
@@ -362,7 +380,7 @@ footer strong{color:#d8d8d8}
       <label for="set-subs">Subtítulos<small>Se activan cuando el reproductor los ofrece</small></label>
       <select id="set-subs" class="set-select"></select>
     </div>
-    <p class="settings-note"><strong>Español por defecto.</strong> En los servidores externos se envía el idioma elegido; si ese servidor no tiene la pista, reproduce la que tenga disponible y siempre podés cambiarla desde los menús de audio y subtítulos (CC) del reproductor. En los clásicos de Internet Archive se activan los subtítulos disponibles según tu preferencia. El audio de esos clásicos es el original.</p>
+    <p class="settings-note"><strong>Español por defecto.</strong> <strong>Embed69</strong> (reproductor principal) abre en español latino cuando está disponible y trae su propio selector de audio, subtítulos y servidores dentro del video. En los demás servidores se envía el idioma elegido como preferencia; si no tienen esa pista, reproducen la que tengan. En <strong>Latanime</strong> (anime) se busca la versión latina y, si no existe, la castellana. En los clásicos de Internet Archive se activan los subtítulos disponibles según tu preferencia; el audio de esos clásicos es el original.</p>
     <div class="settings-actions">
       <button class="btn ghost small" id="set-reset" type="button">Restablecer (Español)</button>
       <button class="btn primary small" id="set-done" type="button">Listo</button>
@@ -380,6 +398,9 @@ footer strong{color:#d8d8d8}
   const CINE = 'https://v3-cinemeta.strem.io';
   const META_IMG = 'https://images.metahub.space';
   const EP_IMG = 'https://episodes.metahub.space';
+  const TVMAZE = 'https://api.tvmaze.com';
+  const LATANIME = 'https://latanime.org';
+  const ANILIST = 'https://graphql.anilist.co';
 
   const ARCHIVE = {
     api: 'https://archive.org/advancedsearch.php',
@@ -436,12 +457,13 @@ footer strong{color:#d8d8d8}
 
   /* Servidores de reproducción (se abren dentro del reproductor) */
   const PROVIDERS = [
-    { id:'vidfast',   label:'VidFast',   movie:(id)=>`https://vidfast.vc/movie/${id}`,                          tv:(id,s,e)=>`https://vidfast.vc/tv/${id}/${s}/${e}` },
-    { id:'vidlink',   label:'VidLink',   movie:(id)=>`https://vidlink.pro/movie/${id}`,                         tv:(id,s,e)=>`https://vidlink.pro/tv/${id}/${s}/${e}` },
-    { id:'vidsrcsh',  label:'VidSrc',    movie:(id)=>`https://vidsrc.sh/embed/movie?imdb=${id}`,                tv:(id,s,e)=>`https://vidsrc.sh/embed/tv?imdb=${id}&season=${s}&episode=${e}` },
-    { id:'vidnest',   label:'VidNest',   movie:(id)=>`https://vidnest.fun/movie/${id}`,                         tv:(id,s,e)=>`https://vidnest.fun/tv/${id}/${s}/${e}` },
-    { id:'vidsrcto',  label:'VidSrc 2',  movie:(id)=>`https://vidsrc.to/embed/movie/${id}`,                     tv:(id,s,e)=>`https://vidsrc.to/embed/tv/${id}/${s}/${e}` }
+    { id:'embed69',  label:'Embed69',  ownLang:true, movie:(id)=>`https://embed69.org/f/${id}/`, tv:(id,s,e)=>`https://embed69.org/f/${id}-${s}x${String(e).padStart(2,'0')}/` },
+    { id:'vidfast',  label:'VidFast',  movie:(id)=>`https://vidfast.vc/movie/${id}`,           tv:(id,s,e)=>`https://vidfast.vc/tv/${id}/${s}/${e}` },
+    { id:'vidsrcsh', label:'VidSrc',   movie:(id)=>`https://vidsrc.sh/embed/movie?imdb=${id}`, tv:(id,s,e)=>`https://vidsrc.sh/embed/tv?imdb=${id}&season=${s}&episode=${e}` },
+    { id:'vidsrcto', label:'VidSrc 2', movie:(id)=>`https://vidsrc.to/embed/movie/${id}`,     tv:(id,s,e)=>`https://vidsrc.to/embed/tv/${id}/${s}/${e}` },
+    { id:'vidnest',  label:'VidNest',  movie:(id)=>`https://vidnest.fun/movie/${id}`,         tv:(id,s,e)=>`https://vidnest.fun/tv/${id}/${s}/${e}` }
   ];
+  const LAT_PREFERRED_HOSTS = ['mp4upload','doodstream','uqload','mixdrop','mxdrop','yourupload','ok','mega','hexload','byse','voe','filemoon','dsvplay','savefiles','listeamed','lulu','vidply','fembed2','sbface'];
 
   /* Filas de la portada */
   const ROWS = [
@@ -535,26 +557,117 @@ footer strong{color:#d8d8d8}
     return normTitle(text).replace(/^(the|a|an|el|la|los|las|un|una)\s+/, '');
   }
 
-  const cache = new Map();
-  async function fetchJSON(url, tries = 2) {
-    if (cache.has(url)) return cache.get(url);
-    let lastError;
-    for (let attempt = 0; attempt < tries; attempt += 1) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
-      try {
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const data = await response.json();
-        cache.set(url, data);
-        return data;
-      } catch (error) {
-        lastError = error;
-      } finally {
-        clearTimeout(timer);
+  const httpCache = new Map();
+  const textCache = new Map();
+  const httpInflight = new Map();
+  const STORE_PREFIX = 'cinebox:http:v1:';
+
+  function storeGet(key) {
+    try {
+      const raw = sessionStorage.getItem(STORE_PREFIX + key);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      if (!entry || typeof entry.t !== 'number' || (entry.ttl && Date.now() - entry.t > entry.ttl)) {
+        sessionStorage.removeItem(STORE_PREFIX + key);
+        return null;
       }
+      return entry.d;
+    } catch (err) {
+      return null;
     }
-    throw lastError || new Error('Error de red');
+  }
+
+  function storeSet(key, data, ttl) {
+    try {
+      const entry = JSON.stringify({ t: Date.now(), ttl, d: data });
+      if (entry.length > 350000) return;
+      sessionStorage.setItem(STORE_PREFIX + key, entry);
+    } catch (err) { /* sin caché persistente */ }
+  }
+
+  async function fetchJSON(url, opts = {}) {
+    const { tries = 2, timeout = 9500, ttl = 10 * 60 * 1000, cache = true } = opts;
+    if (cache && httpCache.has(url)) return httpCache.get(url);
+    if (cache) {
+      const stored = storeGet('j:' + url);
+      if (stored !== null) { httpCache.set(url, stored); return stored; }
+    }
+    if (httpInflight.has(url)) return httpInflight.get(url);
+    const task = (async () => {
+      let lastError;
+      for (let attempt = 0; attempt < tries; attempt += 1) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeout);
+        try {
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) {
+            const error = new Error('HTTP ' + response.status);
+            error.status = response.status;
+            throw error;
+          }
+          const data = await response.json();
+          httpCache.set(url, data);
+          if (cache) storeSet('j:' + url, data, ttl);
+          return data;
+        } catch (error) {
+          lastError = error;
+          if (error && [400, 401, 403, 404].includes(error.status)) break;
+          if (attempt + 1 < tries) await new Promise((resolve) => setTimeout(resolve, 300));
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      throw lastError || new Error('Error de red');
+    })();
+    httpInflight.set(url, task);
+    try {
+      return await task;
+    } finally {
+      if (httpInflight.get(url) === task) httpInflight.delete(url);
+    }
+  }
+
+  async function fetchText(url, opts = {}) {
+    const { tries = 1, timeout = 10000, ttl = 10 * 60 * 1000, cache = true } = opts;
+    if (cache && textCache.has(url)) return textCache.get(url);
+    if (cache) {
+      const stored = storeGet('t:' + url);
+      if (typeof stored === 'string') { textCache.set(url, stored); return stored; }
+    }
+    const key = 't:' + url;
+    if (httpInflight.has(key)) return httpInflight.get(key);
+    const task = (async () => {
+      let lastError;
+      for (let attempt = 0; attempt < tries; attempt += 1) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeout);
+        try {
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) {
+            const error = new Error('HTTP ' + response.status);
+            error.status = response.status;
+            throw error;
+          }
+          const text = await response.text();
+          textCache.set(url, text);
+          if (cache) storeSet(key, text, ttl);
+          return text;
+        } catch (error) {
+          lastError = error;
+          if (error && [400, 401, 403, 404].includes(error.status)) break;
+          if (attempt + 1 < tries) await new Promise((resolve) => setTimeout(resolve, 300));
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      throw lastError || new Error('Error de red');
+    })();
+    httpInflight.set(key, task);
+    try {
+      return await task;
+    } finally {
+      if (httpInflight.get(key) === task) httpInflight.delete(key);
+    }
   }
 
   /* =========================================================
@@ -571,22 +684,32 @@ footer strong{color:#d8d8d8}
   async function cineCatalog(type, cat, opts = {}) {
     const data = await fetchJSON(cineUrl(type, cat, opts));
     const metas = Array.isArray(data && data.metas) ? data.metas : [];
-    return metas.map((meta) => normCine(meta, type));
+    return metas.map((meta) => {
+      const item = normCine(meta, type);
+      if (opts.genre === 'Anime') item.anime = true;
+      return item;
+    });
   }
 
   function normCine(meta, typeHint) {
     const type = meta.type === 'series' || typeHint === 'series' ? 'series' : 'movie';
     const id = meta.imdb_id || meta.id || '';
+    const genres = Array.isArray(meta.genres) ? meta.genres : (Array.isArray(meta.genre) ? meta.genre : []);
+    const country = Array.isArray(meta.country) ? meta.country : (meta.country ? [meta.country] : []);
+    const anime = Boolean(meta.anime) || genres.includes('Anime') || (genres.includes('Animation') && country.some((c) => /japan|jap/i.test(String(c))));
     return {
       key: 'c:' + type + ':' + id,
       provider: 'cine',
       id,
       type,
+      anime,
+      country,
       title: meta.name || 'Sin título',
+      originalTitle: meta.originalTitle || meta.originalName || '',
       year: String(meta.releaseInfo || meta.year || '').replace(/–.*$/, ''),
       rating: Number(meta.imdbRating) || 0,
       runtime: meta.runtime || '',
-      genres: Array.isArray(meta.genres) ? meta.genres : (Array.isArray(meta.genre) ? meta.genre : []),
+      genres,
       desc: meta.description || '',
       poster: meta.poster || '',
       backdrop: meta.background || '',
@@ -606,6 +729,8 @@ footer strong{color:#d8d8d8}
       key: 'a:' + id,
       provider: 'archive',
       id,
+      anime: false,
+      country: [],
       type: /classic_tv|tv/i.test(String(first(doc.collection) || '')) ? 'series' : 'movie',
       title: stripTags(String(first(doc.title) || id || '')),
       year: yearOf(doc.year),
@@ -1514,8 +1639,17 @@ footer strong{color:#d8d8d8}
     savePrefs();
     updatePrefsLabels();
     if (!current) return;
-    if (current.item.provider === 'cine') mountEmbed();
-    else if (current.item.provider === 'archive') applyArchiveTrack();
+    if (current.item.provider === 'cine') {
+      if (current.lat) {
+        current.latPlayers = null;
+        current.latToken = (current.latToken || 0) + 1;
+        mountEmbed();
+      } else {
+        const provider = PROVIDERS[current.provider] || PROVIDERS[0];
+        if (provider.ownLang) renderServers();
+        else mountEmbed();
+      }
+    } else if (current.item.provider === 'archive') applyArchiveTrack();
   }
 
   function buildPrefsUI() {
@@ -1749,6 +1883,8 @@ footer strong{color:#d8d8d8}
     note.classList.remove('hidden');
     note.innerHTML = '<div class="spinner"></div><span>Preparando el reproductor…</span>';
     partBadge.classList.add('hidden');
+    const latBox = $('#m-lat-servers');
+    if (latBox) { latBox.classList.add('hidden'); latBox.innerHTML = ''; }
   }
 
   function showNote(html) {
@@ -1796,15 +1932,26 @@ footer strong{color:#d8d8d8}
     if (!item.backdrop && full.backdrop) item.backdrop = full.backdrop;
     if (!item.logo && full.logo) item.logo = full.logo;
     if (full.cast && full.cast.length) item.cast = full.cast;
+    if (full.country && full.country.length) item.country = full.country;
+    if (full.anime) item.anime = true;
+    if (full.originalTitle) item.originalTitle = full.originalTitle;
     if (full.videos && full.videos.length) item.videos = full.videos;
+    if (item.type === 'series' && item.videos && item.videos.length) scheduleGapFill(item);
     return item;
   }
 
   async function openItem(item, opts = {}) {
     clearPlayer();
+    const epNote = $('#m-epnote');
+    if (epNote) { epNote.classList.add('hidden'); epNote.textContent = ''; }
     current = {
       item,
       provider: 0,
+      lat: false,
+      latHost: null,
+      latPlayers: null,
+      latToken: 0,
+      latInfo: null,
       season: null,
       episode: null,
       sources: null,
@@ -1813,9 +1960,9 @@ footer strong{color:#d8d8d8}
       play: Boolean(opts.play)
     };
     if (item.type === 'series' && item.provider === 'cine') {
-      const firstVideo = (item.videos || [])[0];
-      current.season = firstVideo ? Number(firstVideo.season) : 1;
-      current.episode = firstVideo ? Number(firstVideo.number || firstVideo.episode) : 1;
+      const start = initialEpisode(item.videos);
+      current.season = start.season;
+      current.episode = start.episode;
     }
 
     renderModalInfo(item);
@@ -1857,23 +2004,29 @@ footer strong{color:#d8d8d8}
         if (!item.videos) {
           $('#m-episodes').classList.remove('hidden');
           $('#m-episodes').innerHTML = '<div class="load-note">Cargando episodios…</div>';
+        } else {
+          scheduleGapFill(item);
         }
       }
       if (needsMeta(item)) {
         enrichItem(item).then(() => {
           if (!current || current.item.key !== item.key) return;
           renderModalInfo(item);
+          renderServers();
           if (item.type === 'series') {
             if (item.videos && item.videos.length) {
-              const hasCurrent = item.videos.some((video) => (Number(video.season) || 1) === current.season && (Number(video.number || video.episode) || 1) === current.episode);
-              if (!hasCurrent) {
-                current.season = Number(item.videos[0].season) || 1;
-                current.episode = Number(item.videos[0].number || item.videos[0].episode) || 1;
+              if (!hasEpisode(item.videos, current.season, current.episode)) {
+                const start = initialEpisode(item.videos);
+                current.season = start.season;
+                current.episode = start.episode;
+                current.latPlayers = null;
+                current.latToken = (current.latToken || 0) + 1;
                 renderEpisodes();
                 mountEmbed();
               } else {
                 renderEpisodes();
               }
+              scheduleGapFill(item);
             } else {
               const box = $('#m-episodes');
               box.classList.remove('hidden');
@@ -1928,33 +2081,76 @@ footer strong{color:#d8d8d8}
   }
 
   /* ---------- servidores embebidos ---------- */
+  function isAnime(item) {
+    if (!item) return false;
+    if (item.anime) return true;
+    const genres = item.genres || [];
+    if (genres.includes('Anime')) return true;
+    return genres.includes('Animation') && (item.country || []).some((c) => /japan|jap/i.test(String(c)));
+  }
+
+  function serverNoteText() {
+    if (!current) return '';
+    if (current.lat) {
+      return 'Catálogo de anime con audio latino (o castellano si no hay versión latina). Primero se elige la fuente más estable; algunas piden tocar “Play” o cerrar un anuncio. Si una no carga, probá otra o tocá “↻ Reintentar”.';
+    }
+    const provider = PROVIDERS[current.provider] || PROVIDERS[0];
+    if (provider.id === 'embed69') {
+      return 'Embed69 abre en español latino cuando el título lo tiene disponible y trae su propio menú de audio, subtítulos y servidores dentro del video. Si no ves la pista esperada, cambiala desde el engranaje del reproductor; si tarda o da error, tocá “↻ Reintentar”.' +
+        (isAnime(current.item) ? ' En anime, si el episodio no está en Embed69, probá “Latanime”.' : '');
+    }
+    return 'Este servidor recibe tu idioma preferido (' + audioPref().label.toLowerCase() + ') cuando lo admite; si no tiene esa pista, reproduce la disponible. Si no carga, probá “↻ Reintentar” o Embed69.';
+  }
+
   function renderServers() {
     const box = $('#m-servers');
     const noteEl = $('#m-server-note');
+    if (!box || !noteEl) return;
     if (!current || current.item.provider !== 'cine') {
       box.innerHTML = '';
       noteEl.textContent = '';
+      const latBox = $('#m-lat-servers');
+      if (latBox) { latBox.classList.add('hidden'); latBox.innerHTML = ''; }
       return;
     }
-    box.innerHTML = '<span class="label">Servidor</span>' + PROVIDERS.map((provider, index) =>
-      '<button class="server' + (index === current.provider ? ' active' : '') + '" type="button" data-server="' + index + '">' + esc(provider.label) + '</button>'
-    ).join('');
-    $$('.server', box).forEach((button) => button.addEventListener('click', () => {
+    box.innerHTML = '<span class="label">Servidor</span>' +
+      PROVIDERS.map((provider, index) =>
+        '<button class="server' + (!current.lat && index === current.provider ? ' active' : '') + '" type="button" data-server="' + index + '">' + esc(provider.label) + '</button>'
+      ).join('') +
+      (isAnime(current.item) ? '<button class="server' + (current.lat ? ' active' : '') + '" type="button" data-lat="1">Latanime (Latino)</button>' : '') +
+      '<button class="server server-retry" type="button" data-retry="1" title="Volver a cargar el reproductor">↻ Reintentar</button>';
+    $$('.server[data-server]', box).forEach((button) => button.addEventListener('click', () => {
       const index = Number(button.dataset.server);
-      if (index === current.provider) { mountEmbed(); return; }
+      if (!current.lat && index === current.provider) { mountEmbed(); return; }
+      current.lat = false;
+      current.latPlayers = null;
+      current.latToken = (current.latToken || 0) + 1;
       current.provider = index;
       renderServers();
       mountEmbed();
     }));
-    noteEl.textContent = 'Elegí servidor. El reproductor recibe tu idioma preferido (español por defecto) cuando el servidor lo admite; si no tiene esa pista, usa la disponible. Si un servidor no carga, probá con otro.';
+    const latButton = $('.server[data-lat]', box);
+    if (latButton) latButton.addEventListener('click', () => {
+      if (current.lat) { mountEmbed(); return; }
+      current.lat = true;
+      current.latPlayers = null;
+      current.latToken = (current.latToken || 0) + 1;
+      renderServers();
+      mountEmbed();
+    });
+    const retryButton = $('.server[data-retry]', box);
+    if (retryButton) retryButton.addEventListener('click', () => mountEmbed());
+    noteEl.textContent = serverNoteText();
+    if (!current.lat) renderLatHosts();
   }
 
-  function applyLangParams(url, providerId) {
+  function applyLangParams(url, provider) {
+    if (!provider || provider.ownLang) return url;
     const audio = audioPref();
     const subs = subPref();
     let parsed;
     try { parsed = new URL(url); } catch (err) { return url; }
-    if (providerId === 'vidsrcsh' || providerId === 'vidsrcto') {
+    if (provider.id === 'vidsrcsh' || provider.id === 'vidsrcto') {
       if (audio.code) parsed.searchParams.set('ds_lang', audio.code);
     } else {
       if (audio.code) parsed.searchParams.set('lang', audio.code);
@@ -1964,21 +2160,19 @@ footer strong{color:#d8d8d8}
   }
 
   function embedUrl(item, provider, season, episode) {
-    const base = item.type === 'series' ? provider.tv(item.id, season || 1, episode || 1) : provider.movie(item.id);
-    return applyLangParams(base, provider.id);
+    const s = season == null ? 1 : season;
+    const e = episode == null ? 1 : episode;
+    const base = item.type === 'series' ? provider.tv(item.id, s, e) : provider.movie(item.id);
+    return applyLangParams(base, provider);
   }
 
-  function mountEmbed() {
-    if (!current) return;
-    clearPlayer();
-    const item = current.item;
-    const provider = PROVIDERS[current.provider] || PROVIDERS[0];
+  function attachIframe(url, title) {
     const iframe = document.createElement('iframe');
-    iframe.src = embedUrl(item, provider, current.season, current.episode);
+    iframe.src = url;
     iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write');
     iframe.setAttribute('allowfullscreen', '');
     iframe.setAttribute('referrerpolicy', 'origin-when-cross-origin');
-    iframe.title = item.title;
+    iframe.title = title;
     iframe.addEventListener('load', () => {
       note.classList.add('hidden');
       if (current && current.item.type === 'series') updatePartBadge();
@@ -1989,18 +2183,463 @@ footer strong{color:#d8d8d8}
     }, 8000);
   }
 
+  function mountEmbed() {
+    if (!current) return;
+    clearPlayer();
+    if (current.lat) { mountLatanime(); return; }
+    const item = current.item;
+    const provider = PROVIDERS[current.provider] || PROVIDERS[0];
+    attachIframe(embedUrl(item, provider, current.season, current.episode), item.title);
+  }
+
+  /* ---------- Latanime (anime en español) ---------- */
+  const LAT_NOISE = new Set(['latino','castellano','espanol','espanola','catalan','subtitulado','sub','audio','anime','netflix','cr','tv','online','hd','especial','especiales','ova','ovas','temporada','temporadas','season','seasons','parte','partes','part','cour','final','la','el','los','las','de','del','al','the','a','an','of','and','y']);
+  const latSearchCache = new Map();
+  const latDetailCache = new Map();
+  const latPlayersCache = new Map();
+  const animeAliasCache = new Map();
+
+  function latNorm(text) {
+    return normTitle(String(text || '').replace(/&/g, ' and ').replace(/×/g, ' x '))
+      .split(/\s+/).filter((token) => token && !LAT_NOISE.has(token)).join(' ');
+  }
+
+  function latLangRank(lang) {
+    if (lang === 'lat') return 0;
+    if (lang === 'cast') return 1;
+    if (lang === 'other') return 2;
+    if (lang === 'sub') return 4;
+    return 5;
+  }
+
+  function parseLatanimeCards(html) {
+    const cards = [];
+    const seen = new Set();
+    const re = /<a href="https:\/\/latanime\.org\/anime\/([^"#?]+)">([\s\S]*?)<\/a>/g;
+    let match;
+    while ((match = re.exec(String(html || '')))) {
+      const slug = match[1];
+      const inner = match[2];
+      if (seen.has(slug) || !/class="[^"]*\bseries\b/.test(inner)) continue;
+      const title = stripTags((inner.match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1] || '');
+      if (!title) continue;
+      const lang = stripTags((inner.match(/class="opacity-75"[^>]*>([\s\S]*?)<\/span>/) || [])[1] || '');
+      const img = (inner.match(/<img[^>]+src="([^"]+)"/) || [])[1] || '';
+      const yearMatch = inner.match(/<\/svg>\s*(\d{4})/);
+      seen.add(slug);
+      cards.push({ slug, title, lang, image: img, year: yearMatch ? yearMatch[1] : '' });
+    }
+    return cards;
+  }
+
+  async function latSearch(query) {
+    const q = String(query || '').replace(/\s+/g, ' ').trim();
+    if (!q) return [];
+    if (latSearchCache.has(q)) return latSearchCache.get(q);
+    const html = await fetchText(LATANIME + '/buscar?q=' + encodeURIComponent(q), { timeout: 9000, ttl: 10 * 60 * 1000 });
+    const cards = parseLatanimeCards(html);
+    latSearchCache.set(q, cards);
+    return cards;
+  }
+
+  async function animeAliases(item) {
+    const cacheKey = item.key + '|' + item.title;
+    if (animeAliasCache.has(cacheKey)) return animeAliasCache.get(cacheKey);
+    const names = new Set();
+    const add = (text) => { const value = latNorm(text); if (value) names.add(value); };
+    add(item.title);
+    add(item.originalTitle);
+    add(String(item.title || '').split(/\s*:\s*|\s+[-–—]\s+/)[0]);
+    const storeKey = 'anilist:' + (item.id || normTitle(item.title));
+    let aliases = storeGet(storeKey);
+    if (!Array.isArray(aliases)) aliases = [];
+    if (!aliases.length) {
+      let extra = [];
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        try {
+          const resp = await fetch(ANILIST, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              query: 'query ($search: String) { Media(search: $search, type: ANIME) { title { romaji english native } synonyms } }',
+              variables: { search: item.title }
+            }),
+            signal: controller.signal
+          });
+          if (resp.ok) {
+            const json = await resp.json();
+            const media = json && json.data && json.data.Media;
+            if (media) {
+              extra = [media.title && media.title.romaji, media.title && media.title.english, ...(Array.isArray(media.synonyms) ? media.synonyms : [])]
+                .filter((value) => typeof value === 'string' && /[a-z]/i.test(value));
+            }
+          }
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (err) { /* seguimos con el título de Cinemeta */ }
+      if (extra.length) {
+        aliases = extra.slice(0, 12);
+        storeSet(storeKey, aliases, 24 * 60 * 60 * 1000);
+      }
+    }
+    for (const alias of aliases) add(alias);
+    const result = { raw: aliases.slice(0, 8), norm: Array.from(names) };
+    animeAliasCache.set(cacheKey, result);
+    return result;
+  }
+
+  function latParseCard(card) {
+    const langText = normTitle((card.lang || '') + ' ' + (card.title || ''));
+    let lang = 'other';
+    if (/\blatino\b/.test(langText)) lang = 'lat';
+    else if (/\bcastellano\b|\bespanol\b/.test(langText)) lang = 'cast';
+    else if (/\bcatalan\b/.test(langText)) lang = 'cat';
+    else if (/\bsubtitulado\b|\bsub\b/.test(langText)) lang = 'sub';
+    const movie = /\bpelicula(s)?\b|\bmovie\b|\bfilm\b/.test(langText);
+    let text = normTitle(String(card.title || '').replace(/×/g, ' x '));
+    let season = null;
+    let part = null;
+    let m;
+    m = text.match(/\b(\d{1,2})\s*(?:a|ra|da|ta)?\s*temporada\b/);
+    if (m) { season = Number(m[1]); text = text.replace(m[0], ' '); }
+    m = text.match(/\b(?:s|season|temporada)\s*(\d{1,2})\b/);
+    if (m) { if (season == null) season = Number(m[1]); text = text.replace(m[0], ' '); }
+    m = text.match(/\b(\d{1,2})\s*(?:parte|part)\s*(\d{1,2})\b/);
+    if (m) { if (season == null) season = Number(m[1]); part = Number(m[2]); text = text.replace(m[0], ' '); }
+    m = text.match(/\b(?:parte|part|cour)\s*(\d{1,2})\b/);
+    if (m) { if (part == null) part = Number(m[1]); text = text.replace(m[0], ' '); }
+    if (/\btemporada final\b/.test(text)) { if (season == null) season = 'final'; text = text.replace(/\btemporada final\b/g, ' '); }
+    if (/\bfinal season\b/.test(text)) { if (season == null) season = 'final'; text = text.replace(/\bfinal season\b/g, ' '); }
+    const seasonMarked = season != null || part != null;
+    const special = /\b(?:ova|ovas|recap)\b/.test(langText) || (/\b(?:especial|especiales)\b/.test(langText) && !seasonMarked);
+    return { ...card, lang, movie, special, season, part, base: latNorm(text) };
+  }
+
+  function latMatchCandidates(cards, aliases) {
+    const aliasSet = new Set(aliases.filter(Boolean));
+    const out = [];
+    for (const raw of cards) {
+      const card = latParseCard(raw);
+      if (!card.base) continue;
+      let tier = 99;
+      let base = card.base;
+      let altSeason = null;
+      if (aliasSet.has(base)) {
+        tier = 0;
+      } else {
+        const tail = base.match(/^(.*?)\s+(\d{1,2})$/);
+        if (tail && aliasSet.has(tail[1])) {
+          tier = 0;
+          base = tail[1];
+          altSeason = Number(tail[2]);
+        } else {
+          for (const alias of aliasSet) {
+            if (alias.length >= 4 && base.startsWith(alias + ' ')) { tier = 1; base = alias; break; }
+          }
+        }
+      }
+      if (tier === 99) continue;
+      out.push({ ...card, tier, base, season: card.season != null ? card.season : altSeason });
+    }
+    return out;
+  }
+
+  async function latCandidatesFor(item) {
+    const titleQuery = String(item.title || '').replace(/\s+/g, ' ').trim();
+    const titleCardsPromise = titleQuery ? latSearch(titleQuery).catch(() => []) : Promise.resolve([]);
+    const aliasInfo = await animeAliases(item);
+    const aliases = aliasInfo.norm;
+    if (!aliases.length) return [];
+    const queries = [];
+    const addQuery = (value) => {
+      const q = String(value || '').replace(/\s+/g, ' ').trim();
+      if (q && !queries.some((existing) => existing.toLowerCase() === q.toLowerCase())) queries.push(q);
+    };
+    addQuery(titleQuery);
+    addQuery(String(item.title || '').split(/\s*:\s*|\s+[-–—]\s+/)[0]);
+    for (const alias of aliasInfo.raw) addQuery(alias);
+    const usableFilter = (card) => item.type === 'movie' ? card.movie : (!card.movie && !card.special);
+    const sortUsable = (list) => list.sort((a, b) => a.tier - b.tier || latLangRank(a.lang) - latLangRank(b.lang) || (a.part || 0) - (b.part || 0));
+    const all = new Map();
+    for (const card of await titleCardsPromise) all.set(card.slug, card);
+    let usable = latMatchCandidates(Array.from(all.values()), aliases).filter(usableFilter);
+    if (usable.some((card) => card.tier === 0)) return sortUsable(usable);
+    for (let i = 1; i < Math.min(queries.length, 5); i += 1) {
+      const query = queries[i];
+      if (titleQuery && query.toLowerCase() === titleQuery.toLowerCase()) continue;
+      try {
+        const cards = await latSearch(query);
+        for (const card of cards) if (!all.has(card.slug)) all.set(card.slug, card);
+      } catch (err) { /* probamos la siguiente consulta */ }
+      usable = latMatchCandidates(Array.from(all.values()), aliases).filter(usableFilter);
+      if (usable.some((card) => card.tier === 0)) break;
+    }
+    return sortUsable(usable);
+  }
+
+  function decodeBase64(value) {
+    try {
+      const binary = atob(String(value || '').replace(/-/g, '+').replace(/_/g, '/'));
+      const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+      return new TextDecoder('utf-8').decode(bytes);
+    } catch (err) {
+      try { return atob(String(value || '')); } catch (err2) { return ''; }
+    }
+  }
+
+  function parseLatanimePlayers(html) {
+    const players = [];
+    const seen = new Set();
+    const re = /<a[^>]*data-player="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+    let match;
+    while ((match = re.exec(String(html || '')))) {
+      const url = decodeBase64(match[1]).trim();
+      const host = stripTags(match[2]).toLowerCase();
+      if (!/^https?:\/\//i.test(url) || !host || seen.has(host + '|' + url)) continue;
+      seen.add(host + '|' + url);
+      players.push({ host, url });
+    }
+    const rank = (player) => {
+      const index = LAT_PREFERRED_HOSTS.indexOf(player.host);
+      return index < 0 ? 99 : index;
+    };
+    players.sort((a, b) => rank(a) - rank(b) || a.host.localeCompare(b.host));
+    return players;
+  }
+
+  async function latDetail(slug) {
+    if (latDetailCache.has(slug)) return latDetailCache.get(slug);
+    const html = await fetchText(LATANIME + '/anime/' + encodeURIComponent(slug), { timeout: 10000 });
+    const countMatch = html.match(/Episodios:\s*(?:<[^>]+>\s*)*(\d+)/i);
+    const count = countMatch ? Number(countMatch[1]) : 0;
+    const title = stripTags((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '')
+      .replace(/^Ver\s+/i, '').replace(/\s+Online HD.*$/i, '');
+    const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const nums = [...html.matchAll(new RegExp('/ver/' + escaped + '-episodio-(\\d+)', 'g'))].map((m) => Number(m[1]));
+    const maxEp = nums.length ? Math.max(...nums) : 0;
+    const entry = { slug, title, count: Math.max(count, maxEp), maxEp };
+    latDetailCache.set(slug, entry);
+    return entry;
+  }
+
+  async function latPlayers(slug, episode) {
+    const key = slug + '#' + episode;
+    if (latPlayersCache.has(key)) return latPlayersCache.get(key);
+    const html = await fetchText(LATANIME + '/ver/' + encodeURIComponent(slug + '-episodio-' + episode), { timeout: 10000 });
+    const players = parseLatanimePlayers(html);
+    latPlayersCache.set(key, players);
+    return players;
+  }
+
+  function latSequentialOffset(videos, season) {
+    const seen = new Set();
+    let total = 0;
+    for (const video of videos || []) {
+      const s = videoSeason(video);
+      const n = videoNumber(video);
+      if (s < 1 || s >= Number(season)) continue;
+      const key = s + ':' + n;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      total += 1;
+    }
+    return total;
+  }
+
+  async function resolveLatanime(item, season, episode) {
+    const candidates = await latCandidatesFor(item);
+    if (!candidates.length) {
+      const error = new Error('Sin coincidencias en Latanime');
+      error.userMessage = 'No encontramos “' + item.title + '” en Latanime. Probá con Embed69 u otro servidor.';
+      throw error;
+    }
+    const sortCand = (list) => list.slice().sort((a, b) => a.tier - b.tier || latLangRank(a.lang) - latLangRank(b.lang) || (a.part || 0) - (b.part || 0));
+    const tried = new Set();
+    if (item.type === 'movie') {
+      for (const candidate of sortCand(candidates.filter((card) => card.movie))) {
+        if (tried.has(candidate.slug)) continue;
+        tried.add(candidate.slug);
+        try {
+          const detail = await latDetail(candidate.slug);
+          if (detail.count >= 1) return { detail, latEpisode: 1, direct: true, season: 1, episode: 1 };
+        } catch (err) { /* siguiente candidato */ }
+      }
+      const error = new Error('Película no disponible en Latanime');
+      error.userMessage = 'No encontramos esta película en Latanime. Probá con Embed69 u otro servidor.';
+      throw error;
+    }
+    const requested = Number(season);
+    const ep = Math.max(1, Number(episode) || 1);
+    const regular = seasonsOf(item.videos || []).filter(([number]) => number >= 1);
+    const lastSeason = regular.length ? regular[regular.length - 1][0] : 1;
+    const effectiveSeason = (card) => card.season === 'final' ? lastSeason : card.season;
+    const direct = sortCand(candidates.filter((card) => effectiveSeason(card) === requested));
+    for (const candidate of direct) {
+      if (tried.has(candidate.slug)) continue;
+      tried.add(candidate.slug);
+      try {
+        const detail = await latDetail(candidate.slug);
+        if (ep >= 1 && ep <= detail.count) return { detail, latEpisode: ep, direct: true, season: requested, episode: ep };
+      } catch (err) { /* siguiente candidato */ }
+    }
+    const sequential = sortCand(candidates.filter((card) => card.season == null));
+    const offset = latSequentialOffset(item.videos, requested);
+    const absolute = offset + ep;
+    for (const candidate of sequential) {
+      if (tried.has(candidate.slug)) continue;
+      tried.add(candidate.slug);
+      try {
+        const detail = await latDetail(candidate.slug);
+        if (absolute >= 1 && absolute <= detail.count) return { detail, latEpisode: absolute, direct: false, season: requested, episode: ep, offset };
+      } catch (err) { /* siguiente candidato */ }
+    }
+    const error = new Error('Episodio no disponible en Latanime');
+    error.userMessage = 'Latanime no tiene disponible ' + (requested === 0 ? 'el especial ' + ep : 'T' + requested + ' E' + ep) + ' de “' + item.title + '”. Probá con Embed69 u otro servidor.';
+    throw error;
+  }
+
+  function latResolvedHint() {
+    const info = current && current.latInfo;
+    if (!info) return '';
+    return info.label + ' · algunas fuentes piden tocar Play; si una no carga, probá otra.';
+  }
+
+  function renderLatHosts() {
+    const box = $('#m-lat-servers');
+    if (!box) return;
+    if (!current || !current.lat || !current.latPlayers || !current.latPlayers.length) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = '<span class="label">Fuente Latanime</span>' +
+      current.latPlayers.map((player) =>
+        '<button class="server' + (player.host === current.latHost ? ' active' : '') + '" type="button" data-lat-host="' + esc(player.host) + '">' + esc(player.host) + '</button>'
+      ).join('') +
+      '<span class="lat-hint">' + esc(latResolvedHint()) + '</span>';
+    $$('[data-lat-host]', box).forEach((button) => button.addEventListener('click', () => {
+      if (!current || button.dataset.latHost === current.latHost) return;
+      playLatHost(button.dataset.latHost);
+    }));
+    box.classList.remove('hidden');
+  }
+
+  function playLatHost(host, token) {
+    if (!current || !current.latPlayers || !current.latPlayers.length) return;
+    if (token != null && token !== current.latToken) return;
+    const player = current.latPlayers.find((entry) => entry.host === host) || current.latPlayers[0];
+    current.latHost = player.host;
+    clearPlayer();
+    renderLatHosts();
+    attachIframe(player.url, current.item.title + ' — Latanime (' + player.host + ')');
+  }
+
+  async function mountLatanime() {
+    if (!current) return;
+    const item = current.item;
+    const token = (current.latToken = (current.latToken || 0) + 1);
+    const season = current.season;
+    const episode = current.episode;
+    showNote('<div class="spinner"></div><span>Buscando en Latanime…</span>');
+    try {
+      const resolved = await resolveLatanime(item, season, episode);
+      if (!current || current.item.key !== item.key || !current.lat || token !== current.latToken) return;
+      const players = await latPlayers(resolved.detail.slug, resolved.latEpisode);
+      if (!current || current.item.key !== item.key || !current.lat || token !== current.latToken) return;
+      if (!players.length) {
+        const error = new Error('Sin fuentes en Latanime');
+        error.userMessage = 'Latanime no devolvió fuentes de video para este episodio. Probá con Embed69 u otro servidor.';
+        throw error;
+      }
+      current.latPlayers = players;
+      current.latInfo = {
+        slug: resolved.detail.slug,
+        latEpisode: resolved.latEpisode,
+        direct: resolved.direct,
+        label: (resolved.detail.title || item.title) + ' · ' + (resolved.direct
+          ? (resolved.season === 0 ? 'Especial ' + resolved.episode : 'Episodio ' + resolved.latEpisode)
+          : 'Episodio absoluto ' + resolved.latEpisode)
+      };
+      const preferred = players.some((player) => player.host === current.latHost) ? current.latHost : players[0].host;
+      current.latHost = preferred;
+      playLatHost(preferred, token);
+    } catch (error) {
+      if (!current || current.item.key !== item.key || !current.lat || token !== current.latToken) return;
+      const message = (error && error.userMessage) || 'No se pudo cargar desde Latanime. Revisá la conexión o probá con Embed69 u otro servidor.';
+      showNote('<span>' + esc(message) + '</span><button class="btn ghost small" id="lat-fallback" type="button" style="pointer-events:auto">Probar con Embed69</button>');
+      const fallback = $('#lat-fallback');
+      if (fallback) fallback.addEventListener('click', () => {
+        if (!current || current.item.provider !== 'cine') return;
+        current.lat = false;
+        current.latPlayers = null;
+        current.latToken = (current.latToken || 0) + 1;
+        renderServers();
+        mountEmbed();
+      });
+    }
+  }
+
   /* ---------- series ---------- */
+  function videoSeason(video) {
+    const value = Number(video && video.season);
+    return Number.isFinite(value) ? value : 1;
+  }
+
+  function videoNumber(video) {
+    const value = Number(video && (video.number != null ? video.number : video.episode));
+    return Number.isFinite(value) && value > 0 ? value : 1;
+  }
+
   function seasonsOf(videos) {
     const map = new Map();
-    for (const video of videos) {
-      const season = Number(video.season) || 1;
+    for (const video of videos || []) {
+      const season = videoSeason(video);
       if (!map.has(season)) map.set(season, []);
       map.get(season).push(video);
     }
     for (const list of map.values()) {
-      list.sort((a, b) => (Number(a.number || a.episode) || 0) - (Number(b.number || b.episode) || 0));
+      list.sort((a, b) => videoNumber(a) - videoNumber(b));
     }
-    return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+    return Array.from(map.entries()).sort((a, b) => {
+      if (a[0] === 0 && b[0] !== 0) return 1;
+      if (b[0] === 0 && a[0] !== 0) return -1;
+      return a[0] - b[0];
+    });
+  }
+
+  function initialEpisode(videos) {
+    const seasons = seasonsOf(videos);
+    const regular = seasons.find(([number]) => number >= 1) || seasons[0];
+    if (!regular || !regular[1].length) return { season: 1, episode: 1 };
+    return { season: regular[0], episode: videoNumber(regular[1][0]) };
+  }
+
+  function hasEpisode(videos, season, episode) {
+    return (videos || []).some((video) => videoSeason(video) === Number(season) && videoNumber(video) === Number(episode));
+  }
+
+  function seasonLabel(season) {
+    return Number(season) === 0 ? 'Especiales' : 'Temporada ' + season;
+  }
+
+  function episodeThumb(video, item, season, number) {
+    const raw = video.thumbnail || video.image || '';
+    if (raw) {
+      return raw.includes('episodes.metahub.space')
+        ? raw.replace(/\/w\d+\.(jpe?g|png|webp)(\?.*)?$/i, '/w300.$1')
+        : raw;
+    }
+    return EP_IMG + '/' + item.id + '/' + season + '/' + number + '/w300.jpg';
+  }
+
+  function resetLatState() {
+    if (!current) return;
+    current.latPlayers = null;
+    current.latInfo = null;
+    current.latToken = (current.latToken || 0) + 1;
   }
 
   function renderEpisodes() {
@@ -2014,26 +2653,33 @@ footer strong{color:#d8d8d8}
     }
     box.classList.remove('hidden');
     const seasons = seasonsOf(item.videos);
-    const activeSeason = seasons.find(([number]) => number === current.season) || seasons[0];
+    let activeSeason = seasons.find(([number]) => number === Number(current.season)) || seasons[0];
+    if (activeSeason && !seasons.some(([number]) => number === Number(current.season))) {
+      current.season = activeSeason[0];
+      current.episode = videoNumber(activeSeason[1][0]);
+    }
     const episodes = activeSeason ? activeSeason[1] : [];
+    const activeNumber = activeSeason ? activeSeason[0] : 1;
     box.innerHTML =
       '<div class="ep-head">' +
         '<h3>Temporadas y episodios</h3>' +
         '<div class="season-tabs">' +
-          seasons.map(([number, list]) => '<button class="season-tab' + (number === activeSeason[0] ? ' active' : '') + '" data-season="' + number + '" type="button">Temporada ' + number + ' <span style="opacity:.6">(' + list.length + ')</span></button>').join('') +
+          seasons.map(([number, list]) => '<button class="season-tab' + (number === activeNumber ? ' active' : '') + '" data-season="' + number + '" type="button">' + seasonLabel(number) + ' <span style="opacity:.6">(' + list.length + ')</span></button>').join('') +
         '</div>' +
       '</div>' +
       '<div class="ep-list">' +
         episodes.map((video) => {
-          const season = Number(video.season) || 1;
-          const number = Number(video.number || video.episode) || 1;
-          const active = season === current.season && number === current.episode;
-          const thumb = video.thumbnail || (EP_IMG + '/' + item.id + '/' + season + '/' + number + '/w300.jpg');
+          const season = videoSeason(video);
+          const number = videoNumber(video);
+          const active = season === Number(current.season) && number === Number(current.episode);
+          const thumb = episodeThumb(video, item, season, number);
+          const numLabel = season === 0 ? 'Especial ' + number : 'T' + season + ' E' + number;
+          const fallbackName = season === 0 ? 'Especial ' + number : 'Episodio ' + number;
           return '<button class="ep' + (active ? ' active' : '') + '" data-s="' + season + '" data-e="' + number + '" type="button">' +
             '<img class="ep-thumb" loading="lazy" src="' + esc(thumb) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
             '<span class="ep-info">' +
-              '<span class="ep-num">T' + season + ' E' + number + '</span>' +
-              '<span class="ep-name">' + esc(video.name || 'Episodio ' + number) + '</span>' +
+              '<span class="ep-num">' + esc(numLabel) + '</span>' +
+              '<span class="ep-name">' + esc(video.name || fallbackName) + '</span>' +
             '</span>' +
             (video.rating ? '<span class="ep-rating">★ ' + esc(video.rating) + '</span>' : '') +
           '</button>';
@@ -2042,19 +2688,177 @@ footer strong{color:#d8d8d8}
 
     $$('.season-tab', box).forEach((tab) => tab.addEventListener('click', () => {
       const season = Number(tab.dataset.season);
-      const list = seasons.find(([number]) => number === season);
+      if (season === Number(current.season)) return;
+      const entry = seasons.find(([number]) => number === season);
       current.season = season;
-      current.episode = list && list[1][0] ? Number(list[1][0].number || list[1][0].episode) || 1 : 1;
+      current.episode = entry && entry[1][0] ? videoNumber(entry[1][0]) : 1;
+      resetLatState();
       renderEpisodes();
       mountEmbed();
     }));
     $$('.ep', box).forEach((button) => button.addEventListener('click', () => {
-      current.season = Number(button.dataset.s);
-      current.episode = Number(button.dataset.e);
+      const season = Number(button.dataset.s);
+      const episode = Number(button.dataset.e);
+      if (season === Number(current.season) && episode === Number(current.episode)) {
+        shell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      current.season = season;
+      current.episode = episode;
+      resetLatState();
       renderEpisodes();
       mountEmbed();
       shell.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
+  }
+
+  /* ---------- completar episodios faltantes con TVMaze ---------- */
+  const gapTimers = new WeakMap();
+  const gapInFlight = new Map();
+
+  function normEpisodeTitle(name) {
+    return normTitle(String(name || '')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/\b(?:part|parte|pt)\s*(?:\d+|[ivx]+)\b/gi, ' ')
+      .replace(/\s+-\s+/g, ' '));
+  }
+
+  function tvmazeVideo(episode) {
+    return {
+      season: Number(episode.season),
+      number: Number(episode.number),
+      episode: Number(episode.number),
+      name: episode.name || ('Episodio ' + episode.number),
+      desc: stripTags(episode.summary || ''),
+      overview: stripTags(episode.summary || ''),
+      rating: episode.rating && episode.rating.average ? episode.rating.average : '',
+      thumbnail: (episode.image && (episode.image.medium || episode.image.original)) || '',
+      airdate: episode.airdate || '',
+      _source: 'tvmaze'
+    };
+  }
+
+  function mergeTvmazeVideos(videos, tvmazeEps) {
+    const base = Array.isArray(videos) ? videos.slice() : [];
+    const tv = (tvmazeEps || []).filter((episode) =>
+      episode && Number.isFinite(Number(episode.season)) && Number(episode.season) >= 1 &&
+      episode.number != null && Number.isFinite(Number(episode.number))
+    );
+    if (!tv.length) return { videos: base, added: 0 };
+    const cineSeasons = new Map();
+    const existingKeys = new Set();
+    for (const video of base) {
+      const season = videoSeason(video);
+      const number = videoNumber(video);
+      existingKeys.add(season + ':' + number);
+      if (season < 1) continue;
+      if (!cineSeasons.has(season)) cineSeasons.set(season, []);
+      cineSeasons.get(season).push({ number, title: normEpisodeTitle(video.name) });
+    }
+    const tvBySeason = new Map();
+    for (const episode of tv) {
+      const season = Number(episode.season);
+      if (!tvBySeason.has(season)) tvBySeason.set(season, []);
+      tvBySeason.get(season).push({ raw: episode, number: Number(episode.number), title: normEpisodeTitle(episode.name) });
+    }
+    const additions = [];
+    const aligned = new Set();
+    for (const [season, cineList] of cineSeasons) {
+      const tvList = tvBySeason.get(season);
+      if (!tvList || !tvList.length) continue;
+      const cineTitles = new Set(cineList.map((entry) => entry.title).filter(Boolean));
+      const tvTitles = new Set(tvList.map((entry) => entry.title).filter(Boolean));
+      let overlap = 0;
+      for (const title of tvTitles) if (cineTitles.has(title)) overlap += 1;
+      const denom = Math.min(cineTitles.size, tvTitles.size);
+      const ratio = denom ? overlap / denom : 0;
+      if (ratio < 0.6 || (denom < 2 && cineList.length > 1)) continue;
+      aligned.add(season);
+      const numbers = new Set(cineList.map((entry) => entry.number));
+      const maxNumber = Math.max(...cineList.map((entry) => entry.number), 0);
+      for (let gap = 1; gap <= maxNumber; gap += 1) {
+        if (numbers.has(gap)) continue;
+        const match = tvList.find((entry) => entry.number === gap && entry.title && !cineTitles.has(entry.title));
+        if (match && !existingKeys.has(season + ':' + gap)) {
+          additions.push(tvmazeVideo(match.raw));
+          existingKeys.add(season + ':' + gap);
+        }
+      }
+    }
+    const cineNumbers = Array.from(cineSeasons.keys()).sort((a, b) => a - b);
+    const canAddSeasons = cineNumbers.length >= 1 && cineNumbers.every((season) => aligned.has(season)) && aligned.size === cineNumbers.length;
+    if (canAddSeasons) {
+      const missingSeasons = Array.from(tvBySeason.keys()).filter((season) => !cineSeasons.has(season)).sort((a, b) => a - b);
+      for (const season of missingSeasons) {
+        const list = tvBySeason.get(season).slice().sort((a, b) => a.number - b.number);
+        let continuous = list.length > 0;
+        for (let i = 0; i < list.length; i += 1) {
+          if (list[i].number !== i + 1) { continuous = false; break; }
+        }
+        if (!continuous) continue;
+        for (const entry of list) {
+          const key = season + ':' + entry.number;
+          if (existingKeys.has(key)) continue;
+          additions.push(tvmazeVideo(entry.raw));
+          existingKeys.add(key);
+        }
+      }
+    }
+    return { videos: base.concat(additions), added: additions.length };
+  }
+
+  async function tvmazeEpisodes(imdb) {
+    if (!imdb || !/^tt\d+$/.test(imdb)) return null;
+    try {
+      const show = await fetchJSON(TVMAZE + '/lookup/shows?imdb=' + encodeURIComponent(imdb), { timeout: 8500, tries: 1, ttl: 6 * 60 * 60 * 1000 });
+      if (!show || !show.id) return null;
+      const episodes = await fetchJSON(TVMAZE + '/shows/' + show.id + '/episodes', { timeout: 9500, tries: 1, ttl: 6 * 60 * 60 * 1000 });
+      return Array.isArray(episodes) ? episodes : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function fillSeriesGaps(item) {
+    if (!item || item.provider !== 'cine' || item.type !== 'series' || !item.videos || !item.videos.length) return Promise.resolve(0);
+    if (item._gapsDone) return Promise.resolve(0);
+    if (gapInFlight.has(item.key)) return gapInFlight.get(item.key);
+    const task = (async () => {
+      const episodes = await tvmazeEpisodes(item.id);
+      item._gapsDone = true;
+      if (!episodes) return 0;
+      const merged = mergeTvmazeVideos(item.videos, episodes);
+      if (!merged.added) return 0;
+      item.videos = merged.videos;
+      item._gapsAdded = (item._gapsAdded || 0) + merged.added;
+      return merged.added;
+    })();
+    gapInFlight.set(item.key, task);
+    return task.finally(() => { gapInFlight.delete(item.key); });
+  }
+
+  function scheduleGapFill(item) {
+    if (!item || item.provider !== 'cine' || item.type !== 'series' || item._gapsDone || !item.videos || !item.videos.length) return;
+    if (gapTimers.has(item)) return;
+    const timer = setTimeout(() => {
+      gapTimers.delete(item);
+      fillSeriesGaps(item).then((added) => {
+        if (!added) return;
+        const epNote = $('#m-epnote');
+        if (current && current.item.key === item.key) {
+          renderEpisodes();
+          if (epNote) {
+            epNote.textContent = 'TVMaze completó ' + added + ' episodio' + (added === 1 ? '' : 's') + ' que faltaban en la ficha.';
+            epNote.classList.remove('hidden');
+          }
+        }
+        if (state.list.has(item.key)) {
+          state.list.set(item.key, item);
+          saveList();
+        }
+      }).catch(() => {});
+    }, 1400);
+    gapTimers.set(item, timer);
   }
 
   /* ---------- Archive ---------- */

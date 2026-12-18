@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0 — 2026-12-17
+
+- Audio en español latino: Embed69 (`embed69.org/f/{imdb}/` y `/f/{imdb}-{temporada}x{episodio}/`) pasa a ser el servidor por defecto y abre en LAT (latino) cuando el título lo tiene, con selector propio de audio, subtítulos y servidores; se quita VidLink.
+- Chip "Latanime (Latino)" en fichas de anime: búsqueda en `latanime.org` con alias de AniList, coincidencia conservadora de serie, resolución directa por temporada/episodio o por episodio absoluto (One Piece y similares), fuentes decodificadas y chips de host ordenados por preferencia (`mp4upload`, `doodstream`, `uqload`, …) para evitar los que dan 404; botón "Probar con Embed69" si falla.
+- Series completas: todas las temporadas y episodios de Cinemeta, con la temporada 0 como pestaña "Especiales" al final y etiqueta "Especial N"; la temporada inicial es la primera regular. Relleno conservador con TVMaze solo cuando los títulos coinciden (huecos y temporadas faltantes) con aviso en la ficha.
+- Rendimiento: `fetchJSON`/`fetchText` con caché en memoria y `sessionStorage` (TTL y límite de tamaño), deduplicación de pedidos en vuelo, timeouts de 8,5–10 s y sin reintentos en 400/401/403/404; `preconnect`/`dns-prefetch` a Cinemeta, Metahub, Embed69, Latanime, TVMaze y Archive.org; miniaturas de episodios en `w300`; botón "↻ Reintentar" en la barra de servidores.
+- Textos de la ficha y de ajustes actualizados según el servidor elegido; documentación y verificación v2.2.0 en el README.
+
 ## 2.1.0 — 2026-12-17
 
 - Preferencias de audio y subtítulos con español por defecto: panel "Ajustes" en el encabezado y barra "Cambiar" en la ficha del título; se guardan en `localStorage` (`cinebox:prefs:v1`) y se mantienen al recargar.
